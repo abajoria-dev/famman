@@ -1713,7 +1713,10 @@
         if (curObj.motherId) myParentIds.add(curObj.motherId);
       }
     }
-    const myChildIds = new Set(members.filter(x => x.fatherId === curId || x.motherId === curId).map(x => x.id));
+
+    const myChildIds = curId
+      ? new Set(members.filter(x => x.fatherId === curId || x.motherId === curId).map(x => x.id))
+      : new Set();
 
     const fatherCandidates = members.filter(p => {
       if (p.id === curId) return false;
