@@ -410,7 +410,7 @@
     </div>
   </div>
 
-  <!-- MODAL MAP PIN: High z-index Above All Form Modals + ZIP Code Search -->
+  <!-- MODAL MAP PIN -->
   <div class="modal-backdrop" id="mapPinModal">
     <div class="modal" style="resize:both;">
       <h3 style="margin-top:0;">📍 Pin Location on Map (Derives City / Village Name)</h3>
@@ -489,7 +489,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: Add / Edit Sadasya (Reordered Per Specification) -->
+  <!-- MODAL 2: Add / Edit Sadasya -->
   <div class="modal-backdrop" id="memberModal">
     <div class="modal modal-wide">
       <h3 style="margin-top:0;" id="memberModalTitle">🌿 Add / Edit Sadasya</h3>
@@ -536,7 +536,7 @@
         </div>
       </div>
 
-      <!-- Birth Gotra (With Ability to Remove/Clear Gotra) -->
+      <!-- Birth Gotra -->
       <div class="form-group">
         <label id="gotraFieldLabel">Birth Gotra</label>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -558,7 +558,7 @@
         </div>
       </div>
 
-      <!-- 4. Auto Calculated: English Birth Sign; Hindu Tithi | Rashi; Nakshatra; Pada -->
+      <!-- 4. Auto Calculated -->
       <div class="auto-box">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
           <strong style="font-size:0.8rem; color:var(--saffron-dark);">✨ Auto Calculated</strong>
@@ -575,7 +575,7 @@
         </div>
       </div>
 
-      <!-- 5. Contact Info: Address; City along with picker | Phone number; Email Address along with access extension -->
+      <!-- 5. Contact Info -->
       <div class="auto-box">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
           <strong style="font-size:0.8rem; color:var(--saffron-dark);">🏠 Contact Info</strong>
@@ -616,7 +616,7 @@
         </div>
       </div>
 
-      <!-- 6. Vivah Jaankari: Spouse; Date; Place | Additional Vivah section -->
+      <!-- 6. Vivah Jaankari -->
       <div class="auto-box">
         <strong style="font-size:0.8rem; color:var(--saffron-dark); display:block; margin-bottom:6px;">💍 Vivah Jaankari</strong>
         <div class="row-3">
@@ -663,7 +663,7 @@
     </div>
   </div>
 
-  <!-- MODAL 3: Enter Swargvasi (Dates as Pickers + Remove Swargvasi Tag) -->
+  <!-- MODAL 3: Enter Swargvasi -->
   <div class="modal-backdrop" id="pitruModal">
     <div class="modal">
       <h3 style="margin-top:0; color:var(--purple);">🕉️ Enter Swargvasi Details</h3>
@@ -707,7 +707,6 @@
       <input type="hidden" id="t_id">
 
       <div class="row-2" style="align-items:start;">
-        <!-- Column 1: Tyohar/Event Type; Name; Location; Date; Timezone; Tithi; Recurrence Settings Box -->
         <div>
           <div class="row-2">
             <div class="form-group"><label>Tyohar/Event Type</label><select id="t_type"></select></div>
@@ -757,7 +756,6 @@
           </div>
         </div>
 
-        <!-- Column 2: Vidhi (process); Notes; Collapsible Rasoi; Collapsible Samagri; Parampara -->
         <div>
           <div class="form-group"><label>Vidhi (process)</label><textarea id="t_vidhi" rows="2"></textarea></div>
           <div class="form-group"><label>Notes</label><textarea id="t_notes" rows="2"></textarea></div>
@@ -1001,7 +999,7 @@
     if (arrow) arrow.innerText = '▾';
   }
 
-  // Interactive Map Pin Modal (Derives City / Village Name + Supports ZIP Code Search)
+  // Interactive Map Pin Modal
   let MAP_INSTANCE = null;
   let MAP_MARKER = null;
   let PIN_TARGET_CONTEXT = null;
@@ -1176,10 +1174,10 @@
     const el = document.getElementById('m_gotra');
     el.disabled = false;
     document.getElementById('addGotraInlineBtn').disabled = false;
+    document.getElementById('clearGotraBtn').disabled = false;
     el.value = '';
   }
 
-  // English Sun Sign Derivation (Read-Only)
   function deriveEnglishBirthSign(dobStr) {
     if (!dobStr || dobStr === "Unknown") return "Unknown";
     const parts = dobStr.split('-');
@@ -1200,7 +1198,6 @@
     return "Pisces";
   }
 
-  // Photo Compression & Viewing
   function handlePhotoUpload(input) {
     const file = input.files && input.files[0];
     if (!file) return;
@@ -1214,8 +1211,7 @@
         else if (h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; }
         const canvas = document.createElement('canvas');
         canvas.width = w; canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
         const compressed = canvas.toDataURL('image/jpeg', 0.62);
         document.getElementById('m_photoData').value = compressed;
         const prev = document.getElementById('m_photoPreview');
@@ -1630,10 +1626,14 @@
     closeModals();
   }
 
-  // Parent selection -> Auto-inherit Father's Gotra and lock if known
   function onParentSelectionChanged(which) {
     checkParentInlineToggle(which);
     applyFatherGotraInheritance();
+    refreshMemberRelationDropdowns(
+      document.getElementById('m_fatherId').value,
+      document.getElementById('m_motherId').value,
+      document.getElementById('m_spouseId').value
+    );
   }
 
   function applyFatherGotraInheritance() {
@@ -1668,8 +1668,7 @@
     const childDob = document.getElementById('m_dob').value;
     const childYear = (childDob && childDob !== 'Unknown') ? new Date(childDob).getFullYear() : null;
 
-    // Collect parent IDs of current person so a parent cannot be picked as spouse
-    const myParentIds = new Set([selF, selM].filter(Boolean));
+    const myParentIds = new Set([selF, selM].filter(v => v && v !== '__ADD_NEW__'));
     if (curId) {
       const curObj = members.find(x => x.id === curId);
       if (curObj) {
@@ -1693,7 +1692,6 @@
       return true;
     }).sort((a, b) => a.name.localeCompare(b.name));
 
-    // Spouse picker: excludes self, own children, own parents, and same-gender; no age filter blocking selection
     const spouseCandidates = members.filter(p => {
       if (p.id === curId || p.gender === gender) return false;
       if (myChildIds.has(p.id) || myParentIds.has(p.id)) return false;
@@ -1867,7 +1865,8 @@
       id: newId, name: pName, gender: which === 'father' ? 'Male' : 'Female',
       gotra: document.getElementById('m_gotra').value || '',
       dob: pDob, pob: pPob, zodiac: deriveEnglishBirthSign(pDob),
-      rashi: pJyotish.rashi || 'Unknown', nakshatra: pJyotish.nakshatra || 'Unknown', pada: pJyotish.pada || 'Unknown', tithi: pJyotish.shortTithi || 'Unknown'
+      rashi: pJyotish.rashi || 'Unknown', nakshatra: pJyotish.nakshatra || 'Unknown', pada: pJyotish.pada || 'Unknown', tithi: pJyotish.shortTithi || 'Unknown',
+      fatherId: '', motherId: '', spouseId: ''
     });
     return newId;
   }
@@ -1875,7 +1874,7 @@
   async function saveMember() {
     const editId = document.getElementById('m_id').value;
     const id = editId || ('M' + Date.now());
-    let members = [...(ACTIVE_FAMILY_DATA.members || [])];
+    let members = (ACTIVE_FAMILY_DATA.members || []).map(m => ({ ...m }));
     const membersList = [...(ACTIVE_FAMILY_DATA.membersList || [])];
     const accessMap = { ...(ACTIVE_FAMILY_DATA.memberAccessLevels || {}) };
     let kartas = [...(ACTIVE_FAMILY_DATA.kartas || [])];
@@ -1958,7 +1957,9 @@
       nakshatra: document.getElementById('m_nakshatra').value.trim() || 'Unknown',
       pada: document.getElementById('m_pada').value.trim() || 'Unknown',
       tithi: document.getElementById('m_tithi').value || 'Unknown',
-      fatherId, motherId, spouseId,
+      fatherId: fatherId || '',
+      motherId: motherId || '',
+      spouseId: spouseId || '',
       marrDate: marrDateVal,
       marrPlace: marrPlaceVal,
       remarriages
@@ -2098,7 +2099,7 @@
     closeModals();
   }
 
-  // Tyohar/Event Recurrence Engine (Gregorian vs Hindu + Purnimanta vs Amanta)
+  // Tyohar/Event Recurrence Engine
   function onCalendarBasisChange() {
     const basis = document.getElementById('t_recurCal').value;
     const freqSel = document.getElementById('t_recurFreq');
@@ -2332,6 +2333,43 @@
     closeModals();
   }
 
+  // Generation Depth Calculator for Vanshawali & Printouts
+  function computeGenerationLevelsMap(members) {
+    const idMap = {};
+    members.forEach(m => idMap[m.id] = m);
+    const memo = {};
+
+    function getGen(id, trail = new Set()) {
+      if (memo[id] !== undefined) return memo[id];
+      const node = idMap[id];
+      if (!node || trail.has(id)) return 1;
+      trail.add(id);
+
+      const parentGens = [];
+      if (node.fatherId && idMap[node.fatherId]) parentGens.push(getGen(node.fatherId, new Set(trail)) + 1);
+      if (node.motherId && idMap[node.motherId]) parentGens.push(getGen(node.motherId, new Set(trail)) + 1);
+
+      let gen = parentGens.length > 0 ? Math.max(...parentGens) : 1;
+      memo[id] = gen;
+      return gen;
+    }
+
+    members.forEach(m => getGen(m.id));
+
+    // Align spouses to the same generation when one has parents and the other doesn't
+    members.forEach(m => {
+      if (m.spouseId && idMap[m.spouseId]) {
+        const g1 = memo[m.id] || 1;
+        const g2 = memo[m.spouseId] || 1;
+        const maxG = Math.max(g1, g2);
+        memo[m.id] = maxG;
+        memo[m.spouseId] = maxG;
+      }
+    });
+
+    return memo;
+  }
+
   // Interactive Draggable Vanshawali
   let TREE_POSITIONS = {};
 
@@ -2366,7 +2404,10 @@
 
       if (kids.length > 0) {
         const childCenters = [];
-        kids.forEach(k => childCenters.push(layoutSubtree(k, depth + 1)));
+        kids.forEach(k => {
+          const cCenter = layoutSubtree(k, depth + 1);
+          childCenters.push(cCenter);
+        });
         const avgCenter = (childCenters[0] + childCenters[childCenters.length - 1]) / 2;
         const unitWidth = spouse ? 440 : 196;
         const leftEdge = Math.max(startX, avgCenter - unitWidth / 2);
@@ -2425,6 +2466,7 @@
 
     const savedLayout = ACTIVE_FAMILY_DATA.treeLayout || {};
     const defaults = computeDefaultTreeCoordinates(members);
+    const genMap = computeGenerationLevelsMap(members);
     members.forEach(m => {
       if (!TREE_POSITIONS[m.id]) TREE_POSITIONS[m.id] = savedLayout[m.id] || defaults[m.id] || { x: 80, y: 80 };
     });
@@ -2438,14 +2480,15 @@
       const p = TREE_POSITIONS[m.id];
       const cls = m.isDeceased ? 'swargvasi' : (m.gender === 'Female' ? 'female' : '');
       const icon = m.isDeceased ? '🕉️' : (m.gender === 'Female' ? '👩' : '👨');
+      const gNum = genMap[m.id] || 1;
       nodesHtml += `
         <div class="drag-node ${cls}" data-id="${m.id}" style="left:${p.x}px; top:${p.y}px;">
           <h5>
             ${m.photo ? `<img src="${m.photo}" style="width:22px; height:22px; border-radius:50%; object-fit:cover;">` : icon}
             <span>${m.name}</span>
           </h5>
-          <p>Gotra: ${m.gotra || 'Blank'} • ${m.zodiac || ''}</p>
-          <p>🎂 ${m.dob || 'Unknown'}</p>
+          <p><strong>Gen ${gNum}</strong> • Gotra: ${m.gotra || 'Blank'}</p>
+          <p>🎂 ${m.dob || 'Unknown'} • ${m.zodiac || ''}</p>
         </div>
       `;
 
@@ -2582,7 +2625,6 @@
     }
   }
 
-  // Monthly & Weekly Calendar Navigation
   function changeCalPeriod(delta) {
     const mode = document.getElementById('calViewModeSelect')?.value || 'monthly';
     if (delta === 0) {
@@ -2708,7 +2750,6 @@
     grid.innerHTML = html;
   }
 
-  // Context-Aware Print / Save PDF Across All Tabs
   function printCurrentActiveSection() {
     if (CURRENT_ACTIVE_TAB === 'calendar') {
       openCalendarPrintOptions();
@@ -2755,6 +2796,48 @@
     `;
   }
 
+  function buildGenerationOrderedMembersHtml(members, includeFullJyotish = true) {
+    const idMap = {};
+    members.forEach(m => idMap[m.id] = m);
+    const genMap = computeGenerationLevelsMap(members);
+
+    const grouped = {};
+    members.forEach(m => {
+      const g = genMap[m.id] || 1;
+      if (!grouped[g]) grouped[g] = [];
+      grouped[g].push(m);
+    });
+
+    const sortedGens = Object.keys(grouped).map(Number).sort((a, b) => a - b);
+    if (sortedGens.length === 0) return '<p>No Sadasya records available.</p>';
+
+    return sortedGens.map(g => {
+      const list = [...grouped[g]].sort((a, b) => a.name.localeCompare(b.name));
+      const rows = list.map(m => {
+        const dadName = (m.fatherId && idMap[m.fatherId]) ? idMap[m.fatherId].name : 'Unknown';
+        const momName = (m.motherId && idMap[m.motherId]) ? idMap[m.motherId].name : 'Unknown';
+        const spouseName = (m.spouseId && idMap[m.spouseId]) ? idMap[m.spouseId].name : 'None';
+        return `
+          <div style="border:1px solid #ecd8c2; padding:10px; border-radius:8px; margin-bottom:8px;">
+            <strong>Generation ${g} — ${m.name}</strong> (${m.gender}${m.isDeceased ? ' • Swargvasi' : ''} • Birth Gotra: ${m.gotra || 'Blank'})<br>
+            <strong>Dad:</strong> ${dadName} | <strong>Mom:</strong> ${momName} | <strong>Spouse:</strong> ${spouseName}<br>
+            ${includeFullJyotish
+              ? `DoB: ${m.dob || 'Unknown'} | English Birth Sign: ${m.zodiac || deriveEnglishBirthSign(m.dob)} | POB: ${m.pob || 'Unknown'}<br>
+                 Nakshatra: ${m.nakshatra || 'Unknown'} (${m.pada || ''}) | Rashi: ${m.rashi || 'Unknown'} | Tithi: ${m.tithi || 'Unknown'}`
+              : `DoB: ${m.dob || 'Unknown'} | POB: ${m.pob || 'Unknown'}`}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div style="margin-bottom:14px;">
+          <h4 style="margin:8px 0; color:#9c3309; border-bottom:1px solid #ecd8c2; padding-bottom:4px;">Generation ${g}</h4>
+          ${rows}
+        </div>
+      `;
+    }).join('');
+  }
+
   function openPrintableView(sectionKey, customObj = null) {
     document.getElementById('calPrintFilterBar').style.display = 'none';
     const famTitle = `${ACTIVE_FAMILY_DATA?.familyName || 'KulVansh'} (${ACTIVE_FAMILY_DATA?.mool || ''})`;
@@ -2782,29 +2865,10 @@
       `;
     } else if (sectionKey === 'lineage') {
       const members = ACTIVE_FAMILY_DATA?.members || [];
-      const idMap = {}; members.forEach(m => idMap[m.id] = m);
-      bodyHtml = `<h3>👥 Sadasya & Jyotish Details (${members.length})</h3>` + members.map(m => {
-        const fName = m.fatherId && idMap[m.fatherId] ? idMap[m.fatherId].name : 'Unknown';
-        const mName = m.motherId && idMap[m.motherId] ? idMap[m.motherId].name : 'Unknown';
-        const sName = m.spouseId && idMap[m.spouseId] ? idMap[m.spouseId].name : 'None';
-        return `
-          <div style="border:1px solid #ecd8c2; padding:10px; border-radius:8px; margin-bottom:8px;">
-            <strong>${m.name}</strong> (${m.gender} • Birth Gotra: ${m.gotra || 'Blank'})<br>
-            Parents: ${fName} & ${mName} | Spouse: ${sName} (Vivah: ${m.marrDate || 'Unknown'}, ${m.marrPlace || 'Unknown'})<br>
-            DoB: ${m.dob || 'Unknown'} | English Birth Sign: ${m.zodiac || deriveEnglishBirthSign(m.dob)} | POB: ${m.pob || 'Unknown'}<br>
-            Nakshatra: ${m.nakshatra || 'Unknown'} (${m.pada || ''}) | Rashi: ${m.rashi || 'Unknown'} | Tithi: ${m.tithi || 'Unknown'}
-          </div>
-        `;
-      }).join('');
+      bodyHtml = `<h3>👥 Sadasya Directory — Ordered Generation-Wise (${members.length})</h3>` + buildGenerationOrderedMembersHtml(members, true);
     } else if (sectionKey === 'tree') {
       const members = ACTIVE_FAMILY_DATA?.members || [];
-      const idMap = {}; members.forEach(m => idMap[m.id] = m);
-      bodyHtml = `<h3>🌳 Vanshawali Summary (${members.length} Sadasya)</h3>` + members.map(m => {
-        const fName = m.fatherId && idMap[m.fatherId] ? idMap[m.fatherId].name : '-';
-        const mName = m.motherId && idMap[m.motherId] ? idMap[m.motherId].name : '-';
-        const sName = m.spouseId && idMap[m.spouseId] ? idMap[m.spouseId].name : '-';
-        return `<div style="padding:6px 0; border-bottom:1px solid #f1f5f9;"><strong>${m.name}</strong> (${m.gender}${m.isDeceased ? ' • Swargvasi' : ''}) — Father: ${fName} | Mother: ${mName} | Spouse: ${sName}</div>`;
-      }).join('');
+      bodyHtml = `<h3>🌳 Vanshawali — Ordered Generation-Wise (${members.length} Sadasya)</h3>` + buildGenerationOrderedMembersHtml(members, false);
     } else if (sectionKey === 'teerath') {
       const teeraths = ACTIVE_FAMILY_DATA?.teeraths || [];
       bodyHtml = `<h3>🛕 Teerath & Panda Directory (${teeraths.length})</h3>` + teeraths.map(tp => `
@@ -2847,7 +2911,6 @@
     document.getElementById('printAreaModal').style.display = 'flex';
   }
 
-  // Super Admin Clean Slate
   async function executeCleanSlate() {
     if (document.getElementById('cleanSlateConfirmInput').value.trim() !== "ERASE ALL DATA") return alert("Type 'ERASE ALL DATA' to confirm.");
     if (!confirm("⚠️ Permanently wipe all family data?")) return;
@@ -2878,7 +2941,7 @@
               <span>${m.name}</span>
             </h3>
             <div class="meta-text">
-              👨‍👩‍👧 <strong>Parents:</strong> ${fName} & ${mName}<br>
+              👨‍👩‍👧 <strong>Dad & Mom:</strong> ${fName} & ${mName}<br>
               ${sName ? `💍 <strong>Spouse:</strong> ${sName} (${m.marrDate || 'Unknown'}, ${m.marrPlace || 'Unknown'})<br>` : ''}
               ${remHtml ? `<div class="nested-box"><strong>🔄 Additional Vivah:</strong>${remHtml}</div>` : ''}
               🎂 <strong>DoB:</strong> ${m.dob || 'Unknown'} • ♈ <strong>Sign:</strong> ${m.zodiac || deriveEnglishBirthSign(m.dob)}<br>
