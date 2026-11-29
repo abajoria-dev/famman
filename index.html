@@ -102,7 +102,7 @@
     .cal-cell.today { border: 2px solid var(--saffron); background: #fff4e6; }
     .cal-date-num { font-weight: 700; font-size: 0.86rem; display: flex; justify-content: space-between; }
     .cal-tithi-tag { font-size: 0.67rem; color: var(--muted); background: #f5ebe0; padding: 2px 5px; border-radius: 4px; margin: 2px 0; }
-    .cal-astro-times { font-size: 0.64rem; color: #475569; line-height: 1.35; margin-top: 3px; border-top: 1px dotted #e2e8f0; padding-top: 2px; }
+    .cal-astro-times { font-size: 0.63rem; color: #475569; line-height: 1.35; margin-top: 3px; border-top: 1px dotted #e2e8f0; padding-top: 2px; }
     .cal-ev { font-size: 0.68rem; padding: 2px 5px; border-radius: 4px; margin-top: 2px; font-weight: 600; }
     .cal-ev.bday { background: #dbeafe; color: #1e40af; }
     .cal-ev.tithi-bday { background: #fef3c7; color: #92400e; }
@@ -134,15 +134,15 @@
     .collapse-body { margin-top: 8px; }
     .collapse-body.collapsed { display: none; }
 
-    /* Gemini Drawer */
+    /* Local Private Kul-Sahayak Drawer (Zero API Key / Zero External AI Calls) */
     #aiDrawer { position: fixed; top: 0; right: -420px; width: 390px; max-width: 92vw; height: 100vh; background: white; border-left: 2px solid var(--border); box-shadow: -6px 0 24px rgba(0,0,0,0.12); z-index: 95; display: flex; flex-direction: column; transition: right 0.28s ease; }
     #aiDrawer.open { right: 0; }
-    .ai-header { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
-    .ai-messages { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: #f8fafc; }
+    .ai-header { background: linear-gradient(135deg, #9c3309, #d9531e); color: white; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .ai-messages { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: #fffaf3; }
     .ai-bubble { padding: 10px 12px; border-radius: 12px; font-size: 0.83rem; line-height: 1.45; max-width: 88%; }
-    .ai-bubble.user { background: #4f46e5; color: white; align-self: flex-end; }
-    .ai-bubble.bot { background: white; color: var(--text); border: 1px solid #e2e8f0; align-self: flex-start; }
-    .ai-fab { position: fixed; bottom: 18px; right: 18px; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; border: none; padding: 12px 16px; border-radius: 30px; font-weight: 700; cursor: pointer; box-shadow: 0 5px 18px rgba(79,70,229,0.35); z-index: 80; font-size: 0.84rem; }
+    .ai-bubble.user { background: var(--saffron); color: white; align-self: flex-end; }
+    .ai-bubble.bot { background: white; color: var(--text); border: 1px solid var(--border); align-self: flex-start; }
+    .ai-fab { position: fixed; bottom: 18px; right: 18px; background: linear-gradient(135deg, #9c3309, #d9531e); color: white; border: none; padding: 12px 16px; border-radius: 30px; font-weight: 700; cursor: pointer; box-shadow: 0 5px 18px rgba(156,51,9,0.35); z-index: 80; font-size: 0.84rem; }
 
     @media print {
       body * { visibility: hidden; }
@@ -154,7 +154,7 @@
 </head>
 <body>
 
-  <!-- Auth Screen with Om-logo.jpeg -->
+  <!-- Auth Screen with Om-logo.jpeg (Invite-Only Gate) -->
   <div id="authScreen">
     <div class="auth-box">
       <div class="om-logo-wrap" title="KulVansh & Utsav Hub">
@@ -165,22 +165,22 @@
         </svg>
       </div>
       <h2 style="margin: 6px 0 4px; color: var(--saffron-dark);">KulVansh & Utsav Hub</h2>
-      <p style="font-size: 0.83rem; color: var(--muted); margin: 0;">Vanshawali, Geo-Panchang, Hindi Vaar/Tithi & Tyohar/Event Hub</p>
+      <p style="font-size: 0.83rem; color: var(--muted); margin: 0;">Invite-Only Vanshawali, Geo-Panchang & Tyohar/Event Hub</p>
 
       <div class="auth-btn-stack">
         <button class="oauth-btn" onclick="signInWithProvider('google')">
           <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.13 0-5.78-2.11-6.73-4.96H1.18v3.15C3.16 21.32 7.21 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.61H1.18C.43 8.13 0 9.87 0 11.7s.43 3.57 1.18 5.09l4.09-2.55z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.21 0 3.16 2.68 1.18 6.61l4.09 3.15c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
-          Continue with Google
+          Continue with Google (Invited Accounts Only)
         </button>
         <button class="oauth-btn apple" onclick="signInWithProvider('apple')">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
-          Continue with Apple
+          Continue with Apple (Invited Accounts Only)
         </button>
       </div>
 
-      <div class="divider">OR SIGN IN VIA EMAIL MAGIC LINK</div>
+      <div class="divider">OR SIGN IN VIA EMAIL MAGIC LINK (INVITED ONLY)</div>
       <div style="display:flex; gap:6px;">
-        <input type="email" id="magicLinkEmail" placeholder="Your Email Address">
+        <input type="email" id="magicLinkEmail" placeholder="Invited Email Address">
         <button class="btn" style="white-space:nowrap;" onclick="sendEmailMagicLink()">✉️ Send Link</button>
       </div>
       <div id="authError" style="color: var(--danger); font-size: 0.81rem; margin-top: 12px; font-weight: 600;"></div>
@@ -387,25 +387,22 @@
       </div>
     </div>
 
-    <!-- Gemini Drawer -->
-    <button class="ai-fab" onclick="toggleAiDrawer()">✨ Ask Kul-Sahayak (Gemini)</button>
+    <!-- 100% Free Local Private Kul-Sahayak Drawer (No API Key / Zero Data Sent Externally) -->
+    <button class="ai-fab" onclick="toggleAiDrawer()">🕉️ Kul-Sahayak (Local)</button>
     <div id="aiDrawer">
       <div class="ai-header">
         <div>
-          <div style="font-weight:700; font-size:0.95rem;">✨ Gemini Kul-Sahayak</div>
-          <div style="font-size:0.72rem; opacity:0.85;">Private Lineage & Jyotish Agent</div>
+          <div style="font-weight:700; font-size:0.95rem;">🕉️ Kul-Sahayak (Local Private)</div>
+          <div style="font-size:0.72rem; opacity:0.9;">No API Key • Zero External AI Calls • 100% On-Device</div>
         </div>
         <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);" onclick="toggleAiDrawer()">✕</button>
       </div>
-      <div style="padding:8px 12px; background:#eef2ff; border-bottom:1px solid #e0e7ff;">
-        <input type="password" id="geminiApiKeyInput" placeholder="Paste Gemini API Key (AIza...)" style="font-size:0.75rem; padding:5px 8px;" onchange="localStorage.setItem('kulvansh_gemini_key', this.value.trim())">
-      </div>
       <div class="ai-messages" id="aiMessages">
-        <div class="ai-bubble bot">🙏 <strong>Pranam!</strong> Paste your Gemini API key above or ask about Tithis, Nakshatras, or your Vanshawali.</div>
+        <div class="ai-bubble bot">🙏 <strong>Pranam!</strong> I run 100% locally inside your browser with <strong>no API key</strong> and <strong>zero data sent externally</strong>. Ask me:<br>• Any date's Panchang (e.g., <code>2026-11-29</code>)<br>• How many Sadasya are in your Vanshawali<br>• Who is linked to a person (parents/spouse)</div>
       </div>
-      <div style="padding:10px; border-top:1px solid #e2e8f0; display:flex; gap:6px; background:white;">
-        <input type="text" id="aiPromptInput" placeholder="Ask Kul-Sahayak..." onkeydown="if(event.key==='Enter') sendAiMessage()">
-        <button class="btn" style="background:#4f46e5;" onclick="sendAiMessage()">Send</button>
+      <div style="padding:10px; border-top:1px solid var(--border); display:flex; gap:6px; background:white;">
+        <input type="text" id="aiPromptInput" placeholder="Ask local Kul-Sahayak..." onkeydown="if(event.key==='Enter') sendAiMessage()">
+        <button class="btn" onclick="sendAiMessage()">Ask</button>
       </div>
     </div>
   </div>
@@ -1211,7 +1208,8 @@
         else if (h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; }
         const canvas = document.createElement('canvas');
         canvas.width = w; canvas.height = h;
-        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
         const compressed = canvas.toDataURL('image/jpeg', 0.62);
         document.getElementById('m_photoData').value = compressed;
         const prev = document.getElementById('m_photoPreview');
@@ -1235,7 +1233,7 @@
     document.getElementById('emailAccessBox').style.display = emailVal ? 'block' : 'none';
   }
 
-  // Auth & Super Admin
+  // Auth & Strict Invite Gate
   function signInWithProvider(providerName) {
     document.getElementById('authError').innerText = '';
     const provider = providerName === 'google' ? new firebase.auth.GoogleAuthProvider() : new firebase.auth.OAuthProvider('apple.com');
@@ -1248,10 +1246,32 @@
     auth.sendSignInLinkToEmail(email, { url: window.location.href, handleCodeInApp: true }).then(() => {
       window.localStorage.setItem('kulvansh_emailForSignIn', email);
       document.getElementById('authSuccess').innerText = `✅ Link sent to ${email}!`;
+    }).catch(err => {
+      document.getElementById('authError').innerText = err.message;
     });
   }
 
   function signOutUser() { auth.signOut(); }
+
+  function isEmailInvitedAcrossPlatform(email, familiesSnap) {
+    if (!email) return false;
+    const clean = email.toLowerCase();
+    if (SUPER_ADMIN_EMAILS.includes(clean)) return true;
+
+    let invited = false;
+    familiesSnap.forEach(doc => {
+      const fam = doc.data() || {};
+      const kartas = (fam.kartas || []).map(x => String(x).toLowerCase());
+      const memList = (fam.membersList || []).map(x => String(x).toLowerCase());
+      const memEmails = (fam.members || []).map(m => String(m.email || '').toLowerCase()).filter(Boolean);
+      const accessKeys = Object.keys(fam.memberAccessLevels || {}).map(k => String(k).toLowerCase());
+
+      if (kartas.includes(clean) || memList.includes(clean) || memEmails.includes(clean) || accessKeys.includes(clean)) {
+        invited = true;
+      }
+    });
+    return invited;
+  }
 
   auth.onAuthStateChanged(async user => {
     if (!user) {
@@ -1261,19 +1281,28 @@
     }
     CURRENT_USER_EMAIL = (user.email || '').toLowerCase();
 
-    db.collection("platform_config").doc("super_admin").onSnapshot(async cfgDoc => {
-      if (!cfgDoc.exists) {
-        SUPER_ADMIN_EMAILS = [CURRENT_USER_EMAIL];
-        await db.collection("platform_config").doc("super_admin").set({ superAdmins: SUPER_ADMIN_EMAILS });
-      } else {
-        const d = cfgDoc.data();
-        SUPER_ADMIN_EMAILS = (d.superAdmins || (d.superAdminEmail ? [d.superAdminEmail] : [])).map(e => e.toLowerCase());
-      }
-      IS_SUPER_ADMIN = SUPER_ADMIN_EMAILS.includes(CURRENT_USER_EMAIL);
-      document.getElementById('superAdminNewMoolBtn').style.display = IS_SUPER_ADMIN ? 'inline-flex' : 'none';
-      document.getElementById('superAdminTabBtn').style.display = IS_SUPER_ADMIN ? 'inline-block' : 'none';
-      if (IS_SUPER_ADMIN) renderSuperAdminsList();
-    });
+    const cfgDoc = await db.collection("platform_config").doc("super_admin").get();
+    if (!cfgDoc.exists) {
+      SUPER_ADMIN_EMAILS = [CURRENT_USER_EMAIL];
+      await db.collection("platform_config").doc("super_admin").set({ superAdmins: SUPER_ADMIN_EMAILS });
+    } else {
+      const d = cfgDoc.data();
+      SUPER_ADMIN_EMAILS = (d.superAdmins || (d.superAdminEmail ? [d.superAdminEmail] : [])).map(e => String(e).toLowerCase());
+    }
+
+    const familiesSnap = await db.collection("families").get();
+    if (!isEmailInvitedAcrossPlatform(CURRENT_USER_EMAIL, familiesSnap)) {
+      document.getElementById('authError').innerText = `Access Denied: ${CURRENT_USER_EMAIL} does not have a valid invite. Contact a Karta or Super Admin.`;
+      document.getElementById('authScreen').style.display = 'flex';
+      document.getElementById('appContent').style.display = 'none';
+      await auth.signOut();
+      return;
+    }
+
+    IS_SUPER_ADMIN = SUPER_ADMIN_EMAILS.includes(CURRENT_USER_EMAIL);
+    document.getElementById('superAdminNewMoolBtn').style.display = IS_SUPER_ADMIN ? 'inline-flex' : 'none';
+    document.getElementById('superAdminTabBtn').style.display = IS_SUPER_ADMIN ? 'inline-block' : 'none';
+    if (IS_SUPER_ADMIN) renderSuperAdminsList();
 
     const prefDoc = await db.collection("user_prefs").doc(CURRENT_USER_EMAIL).get();
     if (prefDoc.exists) {
@@ -1534,12 +1563,13 @@
       snapshot.forEach(doc => {
         const fam = doc.data();
         ALL_FAMILIES_CACHE[doc.id] = fam;
-        const kartas = (fam.kartas || []).map(x => x.toLowerCase());
-        const memEmails = (fam.members || []).map(m => (m.email || '').toLowerCase()).filter(Boolean);
+        const kartas = (fam.kartas || []).map(x => String(x).toLowerCase());
+        const memList = (fam.membersList || []).map(x => String(x).toLowerCase());
+        const memEmails = (fam.members || []).map(m => String(m.email || '').toLowerCase()).filter(Boolean);
         const accessMap = fam.memberAccessLevels || {};
-        const hasExtendedAccess = Object.keys(accessMap).some(k => k.toLowerCase() === CURRENT_USER_EMAIL);
+        const hasExtendedAccess = Object.keys(accessMap).some(k => String(k).toLowerCase() === CURRENT_USER_EMAIL);
 
-        if (IS_SUPER_ADMIN || kartas.includes(CURRENT_USER_EMAIL) || memEmails.includes(CURRENT_USER_EMAIL) || hasExtendedAccess) {
+        if (IS_SUPER_ADMIN || kartas.includes(CURRENT_USER_EMAIL) || memList.includes(CURRENT_USER_EMAIL) || memEmails.includes(CURRENT_USER_EMAIL) || hasExtendedAccess) {
           accessible.push({ id: doc.id, ...fam });
           select.innerHTML += `<option value="${doc.id}">${fam.familyName} (Mool: ${fam.mool || 'Main'})</option>`;
         }
@@ -1549,9 +1579,16 @@
       });
 
       if (accessible.length === 0) {
-        document.getElementById('authScreen').style.display = 'none';
-        document.getElementById('appContent').style.display = 'block';
-        if (IS_SUPER_ADMIN) openFamilyModal(false);
+        if (IS_SUPER_ADMIN) {
+          document.getElementById('authScreen').style.display = 'none';
+          document.getElementById('appContent').style.display = 'block';
+          openFamilyModal(false);
+        } else {
+          document.getElementById('authError').innerText = `Access Denied: ${CURRENT_USER_EMAIL} does not have an active invite.`;
+          document.getElementById('authScreen').style.display = 'flex';
+          document.getElementById('appContent').style.display = 'none';
+          auth.signOut();
+        }
       } else {
         if (!CURRENT_FAMILY_ID || !ALL_FAMILIES_CACHE[CURRENT_FAMILY_ID]) CURRENT_FAMILY_ID = accessible[0].id;
         select.value = CURRENT_FAMILY_ID;
@@ -1571,7 +1608,7 @@
     const data = ALL_FAMILIES_CACHE[famId];
     if (!data) return;
     ACTIVE_FAMILY_DATA = data;
-    const kartas = (data.kartas || []).map(x => x.toLowerCase());
+    const kartas = (data.kartas || []).map(x => String(x).toLowerCase());
     const accessMap = data.memberAccessLevels || {};
     const myLevel = accessMap[CURRENT_USER_EMAIL] || '';
     IS_KARTA = IS_SUPER_ADMIN || kartas.includes(CURRENT_USER_EMAIL) || myLevel === 'Karta';
@@ -1664,7 +1701,7 @@
   function refreshMemberRelationDropdowns(selF = '', selM = '', selS = '') {
     const members = ACTIVE_FAMILY_DATA ? ACTIVE_FAMILY_DATA.members || [] : [];
     const curId = document.getElementById('m_id').value;
-    const gender = document.getElementById('m_gender').value;
+    const gender = (document.getElementById('m_gender').value || 'Male').toLowerCase();
     const childDob = document.getElementById('m_dob').value;
     const childYear = (childDob && childDob !== 'Unknown') ? new Date(childDob).getFullYear() : null;
 
@@ -1679,22 +1716,29 @@
     const myChildIds = new Set(members.filter(x => x.fatherId === curId || x.motherId === curId).map(x => x.id));
 
     const fatherCandidates = members.filter(p => {
-      if (p.id === curId || p.gender === 'Female') return false;
+      if (p.id === curId) return false;
+      const pg = String(p.gender || '').toLowerCase();
+      if (pg === 'female' || pg === 'f') return false;
       if (myChildIds.has(p.id)) return false;
       if (childYear && p.dob && p.dob !== 'Unknown') return (childYear - new Date(p.dob).getFullYear()) >= 18;
       return true;
     }).sort((a, b) => a.name.localeCompare(b.name));
 
     const motherCandidates = members.filter(p => {
-      if (p.id === curId || p.gender === 'Male') return false;
+      if (p.id === curId) return false;
+      const pg = String(p.gender || '').toLowerCase();
+      if (pg === 'male' || pg === 'm') return false;
       if (myChildIds.has(p.id)) return false;
       if (childYear && p.dob && p.dob !== 'Unknown') return (childYear - new Date(p.dob).getFullYear()) >= 18;
       return true;
     }).sort((a, b) => a.name.localeCompare(b.name));
 
     const spouseCandidates = members.filter(p => {
-      if (p.id === curId || p.gender === gender) return false;
+      if (p.id === curId) return false;
       if (myChildIds.has(p.id) || myParentIds.has(p.id)) return false;
+      const pg = String(p.gender || '').toLowerCase();
+      if (gender === 'male' && (pg === 'male' || pg === 'm')) return false;
+      if (gender === 'female' && (pg === 'female' || pg === 'f')) return false;
       return true;
     }).sort((a, b) => a.name.localeCompare(b.name));
 
@@ -1704,7 +1748,7 @@
 
     fSel.innerHTML = `<option value="">-- Unknown --</option><option value="__ADD_NEW__">➕ Add New Father Inline...</option>` + fatherCandidates.map(p => `<option value="${p.id}">${p.name} (DOB: ${p.dob || 'Unknown'})</option>`).join('');
     mSel.innerHTML = `<option value="">-- Unknown --</option><option value="__ADD_NEW__">➕ Add New Mother Inline...</option>` + motherCandidates.map(p => `<option value="${p.id}">${p.name} (DOB: ${p.dob || 'Unknown'})</option>`).join('');
-    sSel.innerHTML = `<option value="">-- None / Unknown --</option>` + spouseCandidates.map(c => `<option value="${c.id}">${c.name} (DOB: ${c.dob || 'Unknown'} • Gotra: ${c.gotra || 'Blank'})</option>`).join('');
+    sSel.innerHTML = `<option value="">-- None / Unknown --</option>` + spouseCandidates.map(c => `<option value="${c.id}">${c.name} (${c.gender || 'Member'} • DOB: ${c.dob || 'Unknown'})</option>`).join('');
 
     if (selF) fSel.value = selF;
     if (selM) mSel.value = selM;
@@ -1983,7 +2027,9 @@
       }
     }
 
+    ACTIVE_FAMILY_DATA = { ...ACTIVE_FAMILY_DATA, members, membersList, memberAccessLevels: accessMap, kartas };
     await db.collection("families").doc(CURRENT_FAMILY_ID).update({ members, membersList, memberAccessLevels: accessMap, kartas });
+    renderAll();
     closeModals();
   }
 
@@ -1998,7 +2044,9 @@
         spouseId: m.spouseId === personId ? '' : m.spouseId
       }));
     delete TREE_POSITIONS[personId];
+    ACTIVE_FAMILY_DATA = { ...ACTIVE_FAMILY_DATA, members: updated, treeLayout: TREE_POSITIONS };
     await db.collection("families").doc(CURRENT_FAMILY_ID).update({ members: updated, treeLayout: TREE_POSITIONS });
+    renderAll();
     closeModals();
   }
 
@@ -2333,7 +2381,6 @@
     closeModals();
   }
 
-  // Generation Depth Calculator for Vanshawali & Printouts
   function computeGenerationLevelsMap(members) {
     const idMap = {};
     members.forEach(m => idMap[m.id] = m);
@@ -2356,7 +2403,6 @@
 
     members.forEach(m => getGen(m.id));
 
-    // Align spouses to the same generation when one has parents and the other doesn't
     members.forEach(m => {
       if (m.spouseId && idMap[m.spouseId]) {
         const g1 = memo[m.id] || 1;
@@ -2370,7 +2416,6 @@
     return memo;
   }
 
-  // Interactive Draggable Vanshawali
   let TREE_POSITIONS = {};
 
   function computeDefaultTreeCoordinates(members) {
@@ -3170,10 +3215,9 @@
 
   function toggleAiDrawer() {
     document.getElementById('aiDrawer').classList.toggle('open');
-    document.getElementById('geminiApiKeyInput').value = localStorage.getItem('kulvansh_gemini_key') || '';
   }
 
-  async function sendAiMessage() {
+  function sendAiMessage() {
     const input = document.getElementById('aiPromptInput');
     const q = input.value.trim();
     if (!q) return;
@@ -3181,27 +3225,32 @@
     const box = document.getElementById('aiMessages');
     box.innerHTML += `<div class="ai-bubble user">${q}</div>`;
 
-    const apiKey = localStorage.getItem('kulvansh_gemini_key');
-    if (apiKey) {
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `You are Kul-Sahayak for ${ACTIVE_FAMILY_DATA?.familyName || 'Family'}. Answer concisely. Context: ${JSON.stringify(ACTIVE_FAMILY_DATA || {})}. Question: ${q}` }] }]
-          })
-        });
-        const data = await res.json();
-        const ans = data.candidates?.[0]?.content?.parts?.[0]?.text || (data.error?.message || "No response from Gemini.");
-        box.innerHTML += `<div class="ai-bubble bot">${ans.replace(/\n/g, '<br>')}</div>`;
-      } catch (e) {
-        box.innerHTML += `<div class="ai-bubble bot">Error: ${e.message}</div>`;
-      }
+    const members = ACTIVE_FAMILY_DATA?.members || [];
+    const idMap = {}; members.forEach(m => idMap[m.id] = m);
+    const lower = q.toLowerCase();
+    const dateMatch = q.match(/\d{4}-\d{2}-\d{2}/);
+
+    let reply = '';
+    if (dateMatch) {
+      const p = computeVedicPanchangForCity(dateMatch[0], "12:00", KARTA_DEFAULT_CITY);
+      reply = `🕉️ <strong>Panchang for ${dateMatch[0]}</strong> (${KARTA_DEFAULT_CITY}):<br>• <strong>Vaar & Tithi:</strong> ${p.vaar}, ${p.fullTithi}<br>• <strong>Nakshatra & Rashi:</strong> ${p.nakshatra} (${p.pada}) • ${p.rashi}<br>• <strong>Sun / Moon:</strong> 🌅 ${p.sunrise} / 🌇 ${p.sunset} • 🌕 ${p.moonrise} / 🌘 ${p.moonset}`;
+    } else if (lower.includes('how many') || lower.includes('count') || lower.includes('sadasya') || lower.includes('member')) {
+      reply = `👥 There are <strong>${members.length}</strong> Sadasya in <strong>${ACTIVE_FAMILY_DATA?.familyName || 'this Vanshawali'}</strong>.`;
     } else {
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const p = computeVedicPanchangForCity(todayStr, "12:00", KARTA_DEFAULT_CITY);
-      box.innerHTML += `<div class="ai-bubble bot">🕉️ Today (${KARTA_DEFAULT_CITY}): ${p.vaar}, ${p.fullTithi} | 🌅 ${p.sunrise} / 🌇 ${p.sunset}. Paste a Gemini API key above for full AI chat!</div>`;
+      const matchedPerson = members.find(m => m.name && lower.includes(m.name.toLowerCase()));
+      if (matchedPerson) {
+        const dad = matchedPerson.fatherId && idMap[matchedPerson.fatherId] ? idMap[matchedPerson.fatherId].name : 'Unknown';
+        const mom = matchedPerson.motherId && idMap[matchedPerson.motherId] ? idMap[matchedPerson.motherId].name : 'Unknown';
+        const sp = matchedPerson.spouseId && idMap[matchedPerson.spouseId] ? idMap[matchedPerson.spouseId].name : 'None';
+        reply = `🌿 <strong>${matchedPerson.name}</strong> (${matchedPerson.gender} • Birth Gotra: ${matchedPerson.gotra || 'Blank'})<br>• <strong>Dad & Mom:</strong> ${dad} & ${mom}<br>• <strong>Spouse:</strong> ${sp}<br>• <strong>DoB & Sign:</strong> ${matchedPerson.dob || 'Unknown'} (${matchedPerson.zodiac || deriveEnglishBirthSign(matchedPerson.dob)})`;
+      } else {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const p = computeVedicPanchangForCity(todayStr, "12:00", KARTA_DEFAULT_CITY);
+        reply = `🕉️ <strong>Local Kul-Sahayak (${KARTA_DEFAULT_CITY}):</strong><br>• Today: ${p.vaar}, ${p.fullTithi}<br>• Active Sadasya: <strong>${members.length}</strong><br>• Tip: Type a Sadasya's name or a <code>YYYY-MM-DD</code> date for local Panchang details.`;
+      }
     }
+
+    box.innerHTML += `<div class="ai-bubble bot">${reply}</div>`;
     box.scrollTop = box.scrollHeight;
   }
 </script>
