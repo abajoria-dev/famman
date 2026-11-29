@@ -3,12 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>KulVansh & Utsav — Lineage, Panchang & Tyohar Hub</title>
+  <title>KulVansh & Utsav — Lineage, Panchang & Tyohar/Event Hub</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/jpeg" href="Om-logo.jpeg">
   <meta name="theme-color" content="#9c3309">
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
       --saffron: #d9531e; --saffron-dark: #9c3309; --marigold: #f59e0b;
@@ -22,7 +25,8 @@
     /* Auth Screen */
     #authScreen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
     .auth-box { background: white; padding: 32px 26px; border-radius: 18px; border: 1px solid var(--border); box-shadow: 0 8px 25px rgba(0,0,0,0.06); max-width: 440px; width: 100%; text-align: center; }
-    .om-logo-wrap { width: 84px; height: 84px; margin: 0 auto 10px; border-radius: 20px; background: #fff4e4; border: 2px solid #fdba74; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(217,83,30,0.15); }
+    .om-logo-wrap { width: 88px; height: 88px; margin: 0 auto 10px; border-radius: 20px; background: #fff4e4; border: 2px solid #fdba74; display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 4px 12px rgba(217,83,30,0.15); }
+    .om-logo-img { width: 100%; height: 100%; object-fit: cover; }
     .auth-btn-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
     .oauth-btn { background: #fff; border: 1px solid #cbd5e1; color: #1e293b; padding: 11px 16px; border-radius: 10px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; font-size: 0.92rem; }
     .oauth-btn:hover { background: #f8fafc; }
@@ -46,7 +50,7 @@
     .tab-btn.active { background: var(--card); color: var(--saffron-dark); box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
 
     select, input, textarea { padding: 7px 9px; border: 1px solid var(--border); border-radius: 7px; font-size: 0.83rem; background: white; width: 100%; }
-    input[readonly] { background: #f8fafc; color: #475569; }
+    input[readonly] { background: #f1f5f9; color: #334155; cursor: not-allowed; }
     .btn { background: var(--saffron); color: white; border: none; padding: 7px 12px; border-radius: 7px; font-weight: 600; cursor: pointer; font-size: 0.8rem; display: inline-flex; align-items: center; justify-content: center; gap: 5px; text-decoration: none; }
     .btn:hover { opacity: 0.93; }
     .btn-outline { background: white; color: var(--saffron-dark); border: 1px solid var(--saffron); }
@@ -61,7 +65,7 @@
     .badge { display: inline-block; background: #fff3e0; color: var(--saffron-dark); font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 9px; margin-bottom: 5px; }
     .badge-swargvasi { background: #f3e8ff; color: #581c87; }
     .card-title { font-size: 1.04rem; font-weight: 700; margin: 3px 0 6px 0; display: flex; align-items: center; gap: 8px; }
-    .avatar-sm { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); flex-shrink: 0; }
+    .avatar-sm { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); flex-shrink: 0; cursor: pointer; }
     .meta-text { font-size: 0.81rem; color: var(--muted); line-height: 1.48; }
     .nested-box { background: #fdf8f2; border-left: 3px solid var(--marigold); padding: 8px 10px; font-size: 0.8rem; border-radius: 6px; margin-top: 7px; }
     .card-actions { display: flex; justify-content: flex-end; gap: 5px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); flex-wrap: wrap; }
@@ -104,9 +108,10 @@
     .cal-ev.tyohar { background: #dcfce7; color: #166534; }
     .cal-ev.shraddha { background: #f3e8ff; color: #6b21a8; }
 
-    /* Modals */
+    /* Modals & Map Picker */
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 100; padding: 12px; }
-    .modal { background: white; border-radius: 16px; max-width: 720px; width: 100%; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    .modal { background: white; border-radius: 16px; max-width: 740px; width: 100%; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    #leafletMapBox { width: 100%; height: 300px; border-radius: 10px; border: 1px solid var(--border); margin: 8px 0; z-index: 105; }
     .form-group { margin-bottom: 9px; }
     .form-group label { display: block; font-size: 0.77rem; font-weight: 600; margin-bottom: 3px; color: var(--muted); }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -134,19 +139,18 @@
 </head>
 <body>
 
-  <!-- Auth Screen with Kesariya Om Logo -->
+  <!-- Auth Screen with Om-logo.jpeg -->
   <div id="authScreen">
     <div class="auth-box">
       <div class="om-logo-wrap" title="KulVansh & Utsav Hub">
-        <svg width="54" height="54" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <img src="Om-logo.jpeg" alt="KulVansh Om Logo" class="om-logo-img" onerror="this.style.display='none'; document.getElementById('fallbackOmSvg').style.display='block';">
+        <svg id="fallbackOmSvg" style="display:none;" width="54" height="54" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M22 68C22 79 31 85 43 85C55 85 62 78 62 68C62 59 55 54 45 54C52 51 58 46 58 39C58 32 52 27 44 27C36 27 31 32 31 38" stroke="#d9531e" stroke-width="7.5" stroke-linecap="round"/>
-          <path d="M45 54C54 44 69 40 79 47C87 53 86 66 77 71C70 75 63 71 62 65" stroke="#ea580c" stroke-width="7.5" stroke-linecap="round"/>
-          <path d="M56 26C63 31 74 30 81 23" stroke="#d9531e" stroke-width="6" stroke-linecap="round"/>
           <circle cx="71" cy="15" r="5" fill="#d9531e"/>
         </svg>
       </div>
       <h2 style="margin: 6px 0 4px; color: var(--saffron-dark);">KulVansh & Utsav Hub</h2>
-      <p style="font-size: 0.83rem; color: var(--muted); margin: 0;">Interactive Vansh Tree, Geo-Panchang, Hindi Vaar/Tithi & Tyohar Hub</p>
+      <p style="font-size: 0.83rem; color: var(--muted); margin: 0;">Interactive Vansh Tree, Geo-Panchang, Hindi Vaar/Tithi & Tyohar/Event Hub</p>
 
       <div class="auth-btn-stack">
         <button class="oauth-btn" onclick="signInWithProvider('google')">
@@ -175,7 +179,7 @@
       <div class="header-top">
         <div>
           <h1 class="app-title">
-            <span style="display:inline-flex; width:26px; height:26px; border-radius:6px; background:#fff4e4; align-items:center; justify-content:center; color:#d9531e; font-weight:800;">ॐ</span>
+            <img src="Om-logo.jpeg" alt="Om" style="width:28px; height:28px; border-radius:7px; object-fit:cover; border:1px solid rgba(255,255,255,0.6);">
             <span id="activeFamilyTitle">KulVansh & Utsav</span>
           </h1>
           <div style="font-size: 0.75rem; opacity: 0.92;" id="samvatBanner">Vikram Samvat 2083</div>
@@ -193,24 +197,25 @@
 
     <div class="controls">
       <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('lineage', this)">👥 Members & Jyotish</button>
+        <button class="tab-btn active" onclick="switchTab('lineage', this)">👥 People & Jyotish</button>
         <button class="tab-btn" onclick="switchTab('tree', this)">🌳 Interactive Tree</button>
         <button class="tab-btn" onclick="switchTab('calendar', this)">📅 Panchang & Calendar</button>
-        <button class="tab-btn" onclick="switchTab('tyohar', this)">🪔 Tyohar, Rasoi & Vidhi</button>
+        <button class="tab-btn" onclick="switchTab('tyohar', this)">🪔 Tyohar/Event</button>
         <button class="tab-btn" onclick="switchTab('pitru', this)">🕉️ Enter Swargvasi</button>
         <button class="tab-btn" onclick="switchTab('publicLib', this)">🌍 Parampara Library</button>
-        <button class="tab-btn" onclick="switchTab('config', this)">⚙️ Config & Maps</button>
+        <button class="tab-btn" onclick="switchTab('config', this)">⚙️ Config & Map Pin</button>
         <button class="tab-btn" onclick="switchTab('milan', this)">🤝 Vansh-Milan <span id="approvalBadgeCount" style="background:#dc2626; color:white; padding:1px 6px; border-radius:10px; font-size:0.7rem; display:none;">0</span></button>
         <button class="tab-btn" id="superAdminTabBtn" style="display:none; color:#6d28d9;" onclick="switchTab('superAdmin', this)">🛡️ Super Admin</button>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="btn" onclick="openMemberModal()">+ Add Member</button>
-        <button class="btn" id="addTyoharBtn" onclick="openTyoharModal()">+ Add Tyohar</button>
+        <button class="btn" onclick="openMemberModal()">+ Add Person</button>
+        <button class="btn" id="addTyoharBtn" onclick="openTyoharModal()">+ Add Tyohar/Event</button>
+        <button class="btn btn-outline" onclick="printCurrentActiveSection()">🖨️ Print / PDF</button>
       </div>
     </div>
 
     <div class="container">
-      <!-- TAB 1: Members -->
+      <!-- TAB 1: People -->
       <div id="lineageView" class="grid"></div>
 
       <!-- TAB 2: Interactive Movable Tree -->
@@ -222,8 +227,9 @@
               <p style="margin:2px 0 0; font-size:0.8rem; color:var(--muted);">Blue = Male, Pink = Female, Purple = Swargvasi. Couples link via ❤️ with children branching below.</p>
             </div>
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-              <button class="btn btn-outline btn-sm" onclick="resetTreeLayout()">↺ Auto-Arrange Layout</button>
-              <button class="btn btn-success btn-sm" onclick="saveTreeLayout()">💾 Save Node Positions</button>
+              <button class="btn btn-outline btn-sm" onclick="resetTreeLayout()">↺ Auto-Arrange</button>
+              <button class="btn btn-success btn-sm" onclick="saveTreeLayout()">💾 Save Layout</button>
+              <button class="btn btn-outline btn-sm" onclick="openPrintableView('tree')">🖨️ Print / PDF</button>
             </div>
           </div>
           <div class="tree-canvas-box" id="treeScrollBox">
@@ -245,6 +251,7 @@
             </div>
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
               <select id="calCityPicker" style="width:220px;" onchange="renderCalendar()"></select>
+              <button class="btn btn-outline btn-sm" onclick="openMapPinModalFor('calCityPicker')">📍 Pin City</button>
               <button class="btn btn-outline btn-sm" onclick="changeCalMonth(-1)">◀ Prev</button>
               <button class="btn btn-outline btn-sm" onclick="changeCalMonth(0)">Today</button>
               <button class="btn btn-outline btn-sm" onclick="changeCalMonth(1)">Next ▶</button>
@@ -254,7 +261,7 @@
         </div>
       </div>
 
-      <!-- TAB 4: Unified Tyohar (Rasoi, Ingredients, Samagri, Vidhi & General Notes) -->
+      <!-- TAB 4: Tyohar/Event -->
       <div id="tyoharView" class="grid" style="display:none;"></div>
 
       <!-- TAB 5: Swargvasi Registry -->
@@ -274,26 +281,26 @@
         <div id="publicLibGrid" class="grid"></div>
       </div>
 
-      <!-- TAB 7: Configurable Pickers + Google Maps Helper -->
+      <!-- TAB 7: Configurable Pickers + Map Pin City Creator -->
       <div id="configView" style="display:none;">
         <div class="card" style="border-left-color:var(--purple);">
-          <h3 style="margin-top:0; color:var(--purple);">⚙️ Configurable Pickers & Google Maps Village/Town Resolver</h3>
-          <p class="meta-text">Add or remove values for Cities, Birth Gotras, or Tyohar Types. When adding a small village or town, open Google Maps to verify the exact place name, then click <strong>Add & Auto-Geo</strong> to resolve latitude, longitude, and timezone.</p>
+          <h3 style="margin-top:0; color:var(--purple);">⚙️ Configurable Pickers (Alphabetically Sorted) & Map Pin City Resolver</h3>
+          <p class="meta-text">Add or remove Cities, Birth Gotras, or Tyohar/Event Types. Click <strong>📍 Pin on Map</strong> to drop a pin anywhere (including small villages or towns) and auto-save its coordinates and timezone.</p>
           <div class="row-2" style="margin-top:12px;">
             <div class="form-group">
               <label>Select Picker List</label>
               <select id="configCatSelect" onchange="renderConfigValues()">
-                <option value="cities">🌍 Cities (Auto-Geo Lat/Lon & Timezone)</option>
+                <option value="cities">🌍 Cities (Pin on Map / Auto-Geo)</option>
                 <option value="gotras">🌿 Birth Gotras</option>
-                <option value="tyoharTypes">🪔 Tyohar / Sanskar Types</option>
+                <option value="tyoharTypes">🪔 Tyohar/Event Types</option>
               </select>
             </div>
             <div class="form-group">
-              <label>Value / Village or Town Name</label>
+              <label>Add Item or Pin Location on Map</label>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <input type="text" id="configNewValueInput" placeholder="e.g., Mandawa, Rajasthan, India" style="flex:1; min-width:170px;">
-                <a id="gmapsPickerLink" href="https://www.google.com/maps" target="_blank" rel="noopener" class="btn btn-outline btn-sm" onclick="updateGmapsLink()">🗺️ Google Maps</a>
-                <button class="btn btn-success btn-sm" onclick="addMasterConfigValue()">+ Add & Auto-Geo</button>
+                <input type="text" id="configNewValueInput" placeholder="Enter city/village or gotra/type..." style="flex:1; min-width:170px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="openMapPinModalFor('config')">📍 Pin on Map</button>
+                <button type="button" class="btn btn-success btn-sm" onclick="addMasterConfigValue()">+ Add Item</button>
               </div>
               <div id="cityGeoStatus" style="font-size:0.74rem; color:var(--green); font-weight:600; margin-top:4px;"></div>
             </div>
@@ -369,12 +376,47 @@
     </div>
   </div>
 
+  <!-- MODAL MAP PIN: Interactive Leaflet Map to Pin Any Village/Town/City -->
+  <div class="modal-backdrop" id="mapPinModal">
+    <div class="modal" style="max-width:560px;">
+      <h3 style="margin-top:0;">📍 Pin Location on Map to Add City</h3>
+      <p class="meta-text">Click anywhere on the map to drop a pin, or type a village/town name and click Search to move the pin.</p>
+      <div style="display:flex; gap:6px; margin-bottom:6px;">
+        <input type="text" id="mapSearchQuery" placeholder="Search small town, village, or city...">
+        <button type="button" class="btn btn-outline btn-sm" onclick="searchMapPinPlace()">🔍 Locate</button>
+      </div>
+      <div id="leafletMapBox"></div>
+      <div class="row-2" style="margin-top:8px;">
+        <div class="form-group"><label>Detected / Custom City Name *</label><input type="text" id="pinCityName" placeholder="e.g., Sikar, India"></div>
+        <div class="form-group"><label>Pinned Coordinates & TZ</label><input type="text" id="pinCoordsSummary" readonly></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+        <button class="btn btn-outline" onclick="closeMapPinModal()">Cancel</button>
+        <button type="button" class="btn btn-success" onclick="confirmPinnedCity()">✅ Save Pinned City</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PHOTO VIEWER -->
+  <div class="modal-backdrop" id="photoViewModal" onclick="this.style.display='none'">
+    <div class="modal" style="max-width:420px; text-align:center;" onclick="event.stopPropagation()">
+      <h3 id="photoModalTitle" style="margin-top:0;">Person Photo</h3>
+      <img id="photoModalImg" src="" alt="Member Photo" style="max-width:100%; max-height:360px; border-radius:12px; border:2px solid var(--border);">
+      <div style="margin-top:12px;"><button class="btn btn-outline" onclick="document.getElementById('photoViewModal').style.display='none'">Close</button></div>
+    </div>
+  </div>
+
   <!-- MODAL 0: Karta Personal Defaults -->
   <div class="modal-backdrop" id="kartaPrefsModal">
-    <div class="modal" style="max-width:460px;">
+    <div class="modal" style="max-width:480px;">
       <h3 style="margin-top:0;">📍 My Karta Default City & Timezone</h3>
-      <p class="meta-text">Used as default for new members, Tyohars, and calendar view (can be changed anytime).</p>
-      <div class="form-group"><label>My Default City</label><select id="kp_city" onchange="syncTimezoneFromCity('kp_city','kp_tz')"></select></div>
+      <div class="form-group">
+        <label>My Default City</label>
+        <div style="display:flex; gap:6px;">
+          <select id="kp_city" onchange="syncTimezoneFromCity('kp_city','kp_tz')"></select>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openMapPinModalFor('kp_city')">📍 Pin</button>
+        </div>
+      </div>
       <div class="form-group"><label>My Default Timezone</label><select id="kp_tz"></select></div>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
         <button class="btn btn-outline" onclick="closeModals()">Cancel</button>
@@ -383,16 +425,28 @@
     </div>
   </div>
 
-  <!-- MODAL 1: Mool / Khandan -->
+  <!-- MODAL 1: Mool / Khandan (Ancestral Mool City Picker + Add/Pin) -->
   <div class="modal-backdrop" id="familyModal">
     <div class="modal">
       <h3 style="margin-top:0;" id="familyModalTitle">🏛️ Mool / Khandan</h3>
       <input type="hidden" id="f_mode" value="create">
       <div class="row-2">
         <div class="form-group"><label>Family / Khandan Name *</label><input type="text" id="f_name" placeholder="e.g., Bajoria Khandan"></div>
-        <div class="form-group"><label>Mool / Ancestral Origin *</label><input type="text" id="f_mool" placeholder="e.g., Fatehpur Shekhawati"></div>
+        <div class="form-group">
+          <label>Ancestral Mool City *</label>
+          <div style="display:flex; gap:6px;">
+            <select id="f_mool"></select>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openMapPinModalFor('f_mool')">📍 Pin/Add</button>
+          </div>
+        </div>
       </div>
-      <div class="form-group"><label>Default Birth Gotra</label><select id="f_gotra"></select></div>
+      <div class="form-group">
+        <label>Default Birth Gotra</label>
+        <div style="display:flex; gap:6px;">
+          <select id="f_gotra"></select>
+          <button type="button" class="btn btn-outline btn-sm" onclick="quickAddGotraFromSelect('f_gotra')">+ Add Gotra</button>
+        </div>
+      </div>
       <div class="form-group"><label>👑 Karta Emails (comma-separated)</label><input type="text" id="f_kartas" placeholder="karta@gmail.com"></div>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
         <button class="btn btn-outline" onclick="closeModals()">Cancel</button>
@@ -408,7 +462,7 @@
       <input type="hidden" id="m_id">
       <input type="hidden" id="m_photoData">
 
-      <div class="row-3">
+      <div class="row-2">
         <div class="form-group"><label>Full Name *</label><input type="text" id="m_name" placeholder="Full Name"></div>
         <div class="form-group">
           <label>Gender *</label>
@@ -418,17 +472,42 @@
             <option value="Other">Other</option>
           </select>
         </div>
+      </div>
+
+      <!-- Father & Mother Right Below Name & Gender -->
+      <div class="row-2">
         <div class="form-group">
-          <label>Birth Gotra</label>
+          <label>👨 Father (≥18 yrs older)</label>
+          <select id="m_fatherId" onchange="onParentSelectionChanged('father')"></select>
+          <div class="inline-parent-box" id="inlineFatherBox">
+            <input type="text" id="new_father_name" placeholder="Father Full Name">
+            <div class="row-2" style="margin-top:4px;"><input type="date" id="new_father_dob"><select id="new_father_pob"></select></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>👩 Mother (≥18 yrs older)</label>
+          <select id="m_motherId" onchange="onParentSelectionChanged('mother')"></select>
+          <div class="inline-parent-box" id="inlineMotherBox">
+            <input type="text" id="new_mother_name" placeholder="Mother Full Name">
+            <div class="row-2" style="margin-top:4px;"><input type="date" id="new_mother_dob"><select id="new_mother_pob"></select></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gotra Right Below Father/Mother (Locked if Auto-Inherited from Father) -->
+      <div class="form-group">
+        <label id="gotraFieldLabel">Birth Gotra (Can be Unknown; auto-inherited from Father when Father is selected)</label>
+        <div style="display:flex; gap:6px;">
           <select id="m_gotra"></select>
+          <button type="button" class="btn btn-outline btn-sm" id="addGotraInlineBtn" onclick="quickAddGotraFromSelect('m_gotra')">+ Add Gotra</button>
         </div>
       </div>
 
       <!-- Compact Auto-Resized Photo -->
       <div class="form-group">
-        <label>📷 Small Photo (Auto-compressed for free Firestore tier)</label>
+        <label>📷 Person Photo (Auto-compressed to fit free Firestore limit)</label>
         <div style="display:flex; align-items:center; gap:10px;">
-          <img id="m_photoPreview" src="" alt="" style="width:44px; height:44px; border-radius:50%; object-fit:cover; display:none; border:1px solid var(--border);">
+          <img id="m_photoPreview" src="" alt="" style="width:44px; height:44px; border-radius:50%; object-fit:cover; display:none; border:1px solid var(--border); cursor:pointer;" onclick="viewFullPhoto(this.src, document.getElementById('m_name').value)">
           <input type="file" id="m_photoFile" accept="image/*" onchange="handlePhotoUpload(this)">
         </div>
       </div>
@@ -436,7 +515,7 @@
       <!-- Contact, Optional Address & Copy Helper -->
       <div class="auto-box">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-          <strong style="font-size:0.8rem; color:var(--saffron-dark);">🏠 Contact & Optional Address (Great for Minors / Quick Copy)</strong>
+          <strong style="font-size:0.8rem; color:var(--saffron-dark);">🏠 Contact & Optional Address (Helpful for Minors)</strong>
           <div style="display:flex; gap:5px;">
             <button type="button" class="btn btn-outline btn-sm" onclick="copyContactFromLinked('parent')">📋 Copy from Parent</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="copyContactFromLinked('spouse')">📋 Copy from Spouse</button>
@@ -445,12 +524,18 @@
         <div class="row-3">
           <div class="form-group"><label>Email (Optional)</label><input type="email" id="m_email" placeholder="email@domain.com"></div>
           <div class="form-group"><label>Phone (Optional)</label><input type="tel" id="m_phone" placeholder="+1 / +91 ..."></div>
-          <div class="form-group"><label>City Picker</label><select id="m_residence"></select></div>
+          <div class="form-group">
+            <label>City Picker</label>
+            <div style="display:flex; gap:4px;">
+              <select id="m_residence"></select>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openMapPinModalFor('m_residence')">📍</button>
+            </div>
+          </div>
         </div>
-        <div class="form-group" style="margin-bottom:0;"><label>Street / Mailing Address (Optional)</label><input type="text" id="m_address" placeholder="Optional house/street address"></div>
+        <div class="form-group" style="margin-bottom:0;"><label>Address (Optional)</label><input type="text" id="m_address" placeholder="Optional street/home address"></div>
       </div>
 
-      <!-- Birth & Auto-Jyotish + Read-Only English Birth Sign -->
+      <!-- Birth, Read-Only English Birth Sign & Geo-Jyotish -->
       <div class="auto-box">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
           <strong style="font-size:0.8rem; color:var(--saffron-dark);">🌍 Birth Details, English Birth Sign & Geo-Jyotish</strong>
@@ -465,10 +550,16 @@
             </div>
           </div>
           <div class="form-group"><label>Time of Birth</label><input type="time" id="m_tob" value="12:00" onchange="autoCalculateVedicDetails()"></div>
-          <div class="form-group"><label>Place of Birth Picker</label><select id="m_pob" onchange="autoCalculateVedicDetails()"></select></div>
+          <div class="form-group">
+            <label>Place of Birth Picker</label>
+            <div style="display:flex; gap:4px;">
+              <select id="m_pob" onchange="autoCalculateVedicDetails()"></select>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openMapPinModalFor('m_pob')">📍</button>
+            </div>
+          </div>
         </div>
         <div class="row-2">
-          <div class="form-group"><label>English Birth Sign (Auto from DOB — Read Only)</label><input type="text" id="m_zodiac" readonly></div>
+          <div class="form-group"><label>English Birth Sign (Derived from Date — Read Only)</label><input type="text" id="m_zodiac" readonly></div>
           <div class="form-group"><label>Hindu Tithi Birthday</label><input type="text" id="m_tithi"></div>
         </div>
         <div class="row-3">
@@ -478,37 +569,18 @@
         </div>
       </div>
 
-      <!-- Parents & Marriage Date/Place + Spouse -->
-      <div class="row-2">
-        <div class="form-group">
-          <label>👨 Father (≥18 yrs older)</label>
-          <select id="m_fatherId" onchange="checkParentInlineToggle('father')"></select>
-          <div class="inline-parent-box" id="inlineFatherBox">
-            <input type="text" id="new_father_name" placeholder="Father Full Name">
-            <div class="row-2" style="margin-top:4px;"><input type="date" id="new_father_dob"><select id="new_father_pob"></select></div>
-          </div>
-        </div>
-        <div class="form-group">
-          <label>👩 Mother (≥18 yrs older)</label>
-          <select id="m_motherId" onchange="checkParentInlineToggle('mother')"></select>
-          <div class="inline-parent-box" id="inlineMotherBox">
-            <input type="text" id="new_mother_name" placeholder="Mother Full Name">
-            <div class="row-2" style="margin-top:4px;"><input type="date" id="new_mother_dob"><select id="new_mother_pob"></select></div>
-          </div>
-        </div>
-      </div>
-
+      <!-- Spouse + Marriage Date/Place -->
       <div class="row-3">
-        <div class="form-group"><label>💍 Linked Spouse (≤12 yrs diff)</label><select id="m_spouseId"></select></div>
+        <div class="form-group"><label>💍 Spouse Picker (≤12 yrs diff)</label><select id="m_spouseId"></select></div>
         <div class="form-group"><label>Marriage Date (or Unknown)</label><input type="text" id="m_marrDate" placeholder="YYYY-MM-DD or Unknown"></div>
         <div class="form-group"><label>Marriage Place (or Unknown)</label><input type="text" id="m_marrPlace" placeholder="City or Unknown"></div>
       </div>
 
-      <!-- Remarriage Slice Manager (Only Allowed if Prior Spouse is Swargvasi or Divorced) -->
-      <div class="auto-box" id="remarriageBox">
+      <!-- Remarriage Slice (Only when prior spouse is Swargvasi or Divorced) -->
+      <div class="auto-box">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
           <strong style="font-size:0.79rem; color:var(--saffron-dark);">🔄 Additional Marriage Slice (Only if prior spouse is Swargvasi or Divorced)</strong>
-          <button type="button" class="btn btn-outline btn-sm" onclick="addRemarriageSliceRow()">+ Add Marriage Slice</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="addRemarriageSliceRow()">+ Add Slice</button>
         </div>
         <div id="remarriageList"></div>
       </div>
@@ -527,13 +599,25 @@
       <div class="form-group"><label>Select Person</label><select id="p_memberId" onchange="loadPitruMemberFields()"></select></div>
       <div class="row-2">
         <div class="form-group"><label>Date of Passing (or Unknown)</label><input type="text" id="p_dod" placeholder="YYYY-MM-DD or Unknown" onchange="autoCalcShraddhaTithi()"></div>
-        <div class="form-group"><label>Place of Passing City Picker</label><select id="p_pod" onchange="autoCalcShraddhaTithi()"></select></div>
+        <div class="form-group">
+          <label>Place of Passing City Picker</label>
+          <div style="display:flex; gap:4px;">
+            <select id="p_pod" onchange="autoCalcShraddhaTithi()"></select>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openMapPinModalFor('p_pod')">📍</button>
+          </div>
+        </div>
       </div>
       <div class="row-2">
         <div class="form-group"><label>Cremation Date (or Unknown)</label><input type="text" id="p_doc" placeholder="YYYY-MM-DD or Unknown"></div>
-        <div class="form-group"><label>Cremation Place City Picker</label><select id="p_poc"></select></div>
+        <div class="form-group">
+          <label>Cremation Place City Picker</label>
+          <div style="display:flex; gap:4px;">
+            <select id="p_poc"></select>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openMapPinModalFor('p_poc')">📍</button>
+          </div>
+        </div>
       </div>
-      <div class="form-group"><label>Annual Shraddha Tithi</label><input type="text" id="p_shraddhaTithi"></div>
+      <div class="form-group"><label>Annual Shraddha Tithi Picker</label><select id="p_shraddhaTithi"></select></div>
       <div class="form-group"><label>Notes</label><textarea id="p_notes" rows="2"></textarea></div>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
         <button class="btn btn-outline" onclick="closeModals()">Cancel</button>
@@ -542,20 +626,53 @@
     </div>
   </div>
 
-  <!-- MODAL 4: Unified Tyohar (Rasoi, Ingredients, Samagri, Vidhi, Hindi Vaar/Tithi & Notes) -->
+  <!-- MODAL 4: Tyohar/Event (With Recurrence & Hindi Vaar/Tithi) -->
   <div class="modal-backdrop" id="tyoharModal">
     <div class="modal">
-      <h3 style="margin-top:0;">🪔 Add / Edit Tyohar</h3>
+      <h3 style="margin-top:0;">🪔 Add / Edit Tyohar/Event</h3>
       <input type="hidden" id="t_id">
       <div class="row-3">
-        <div class="form-group"><label>Tyohar Type</label><select id="t_type"></select></div>
-        <div class="form-group"><label>Tyohar Name *</label><input type="text" id="t_name" placeholder="e.g., Diwali / Mundan / Vivah"></div>
+        <div class="form-group"><label>Tyohar/Event Type</label><select id="t_type"></select></div>
+        <div class="form-group"><label>Tyohar/Event Name *</label><input type="text" id="t_name" placeholder="e.g., Diwali / Mundan / Vivah"></div>
         <div class="form-group"><label>Gregorian Date</label><input type="date" id="t_date" onchange="autoFillTyoharPanchang()"></div>
       </div>
       <div class="row-3">
-        <div class="form-group"><label>Location City Picker</label><select id="t_location" onchange="syncTimezoneFromCity('t_location','t_tz'); autoFillTyoharPanchang();"></select></div>
+        <div class="form-group">
+          <label>Location City Picker</label>
+          <div style="display:flex; gap:4px;">
+            <select id="t_location" onchange="syncTimezoneFromCity('t_location','t_tz'); autoFillTyoharPanchang();"></select>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openMapPinModalFor('t_location')">📍</button>
+          </div>
+        </div>
         <div class="form-group"><label>Timezone Picker</label><select id="t_tz"></select></div>
         <div class="form-group"><label>Hindi Vaar & Tithi</label><input type="text" id="t_hindiVaarTithi" placeholder="e.g., Somwar, Kartika Shukla Ekadashi"></div>
+      </div>
+
+      <!-- Recurrence Controls -->
+      <div class="auto-box">
+        <strong style="font-size:0.8rem; color:var(--saffron-dark);">🔁 Recurrence Settings</strong>
+        <div class="row-3" style="margin-top:6px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Recurrence</label>
+            <select id="t_recurFreq" onchange="toggleRecurrenceFields()">
+              <option value="None">One-Time (Not Recurring)</option>
+              <option value="Weekly">Weekly</option>
+              <option value="Monthly">Monthly</option>
+              <option value="Yearly">Yearly</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;" id="recurCalGroup">
+            <label>Calendar Basis</label>
+            <select id="t_recurCal" onchange="onRecurrenceBasisChanged()">
+              <option value="Gregorian">Gregorian Calendar</option>
+              <option value="Hindu">Hindu Calendar (Vaar / Tithi)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;" id="recurRuleGroup">
+            <label>Recurrence Rule / Pattern</label>
+            <input type="text" id="t_recurRule" placeholder="e.g., Yearly on Kartika Shukla Ekadashi">
+          </div>
+        </div>
       </div>
 
       <div class="auto-box">
@@ -581,7 +698,18 @@
       </div>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
         <button class="btn btn-outline" onclick="closeModals()">Cancel</button>
-        <button class="btn" onclick="saveTyohar()">💾 Save Tyohar</button>
+        <button class="btn" onclick="saveTyohar()">💾 Save Tyohar/Event</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PRINTABLE VIEW -->
+  <div class="modal-backdrop" id="printAreaModal">
+    <div class="modal">
+      <div id="printableContent"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;" class="no-print">
+        <button class="btn btn-outline" onclick="closeModals()">Close</button>
+        <button class="btn" onclick="window.print()">🖨️ Print / Save PDF</button>
       </div>
     </div>
   </div>
@@ -609,6 +737,7 @@
   let CURRENT_FAMILY_ID = null;
   let ACTIVE_FAMILY_DATA = null;
   let ALL_FAMILIES_CACHE = {};
+  let CURRENT_ACTIVE_TAB = 'lineage';
 
   const BROWSER_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Chicago";
   let KARTA_DEFAULT_CITY = BROWSER_TZ.includes("Kolkata") ? "Kolkata, India" : "Cypress, TX, USA";
@@ -617,28 +746,204 @@
   let CAL_YEAR = new Date().getFullYear();
   let CAL_MONTH = new Date().getMonth();
 
+  const NAKSHATRAS = ["Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha","Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha","Mula","Purva Ashadha","Uttara Ashadha","Shravana","Dhanishta","Shatabhisha","Purva Bhadrapada","Uttara Bhadrapada","Revati"];
+  const RASHIS = ["Mesha","Vrishabha","Mithuna","Karka","Simha","Kanya","Tula","Vrishchika","Dhanu","Makara","Kumbha","Meena"];
+  const TITHI_NAMES = ["Pratipada","Dwitiya","Tritiya","Chaturthi","Panchami","Shashthi","Saptami","Ashtami","Navami","Dashami","Ekadashi","Dwadashi","Trayodashi","Chaturdashi","Purnima / Amavasya"];
+  const HINDU_MASAS = ["Chaitra","Vaishakha","Jyeshtha","Ashadha","Shravana","Bhadrapada","Ashwin","Kartika","Margashirsha","Pausha","Magha","Phalguna"];
+  const HINDI_VAARS = ["Raviwar","Somwar","Mangalwar","Budhwar","Guruwar","Shukrawar","Shaniwar"];
+
+  const SHRADDHA_TITHI_OPTIONS = [
+    "Unknown",
+    "Ashwin Krishna Pratipada", "Ashwin Krishna Dwitiya", "Ashwin Krishna Tritiya",
+    "Ashwin Krishna Chaturthi", "Ashwin Krishna Panchami", "Ashwin Krishna Shashthi",
+    "Ashwin Krishna Saptami", "Ashwin Krishna Ashtami", "Ashwin Krishna Navami",
+    "Ashwin Krishna Dashami", "Ashwin Krishna Ekadashi", "Ashwin Krishna Dwadashi",
+    "Ashwin Krishna Trayodashi", "Ashwin Krishna Chaturdashi", "Ashwin Krishna Amavasya (Sarva Pitru)"
+  ];
+
   let MASTER_CONFIG = {
     cities: [
-      { name: "Kolkata, India", lat: 22.57, lon: 88.36, tz: "Asia/Kolkata", offset: 5.5 },
-      { name: "Varanasi, India", lat: 25.32, lon: 82.97, tz: "Asia/Kolkata", offset: 5.5 },
-      { name: "New Delhi, India", lat: 28.61, lon: 77.21, tz: "Asia/Kolkata", offset: 5.5 },
-      { name: "Mumbai, India", lat: 19.08, lon: 72.88, tz: "Asia/Kolkata", offset: 5.5 },
-      { name: "Jaipur, India", lat: 26.91, lon: 75.79, tz: "Asia/Kolkata", offset: 5.5 },
+      { name: "Ayodhya, India", lat: 26.79, lon: 82.20, tz: "Asia/Kolkata", offset: 5.5 },
+      { name: "Cypress, TX, USA", lat: 29.97, lon: -95.70, tz: "America/Chicago", offset: -6 },
       { name: "Fatehpur Shekhawati, India", lat: 27.99, lon: 74.96, tz: "Asia/Kolkata", offset: 5.5 },
       { name: "Haridwar, India", lat: 29.95, lon: 78.16, tz: "Asia/Kolkata", offset: 5.5 },
-      { name: "Cypress, TX, USA", lat: 29.97, lon: -95.70, tz: "America/Chicago", offset: -6 },
       { name: "Houston, TX, USA", lat: 29.76, lon: -95.37, tz: "America/Chicago", offset: -6 },
+      { name: "Jaipur, India", lat: 26.91, lon: 75.79, tz: "Asia/Kolkata", offset: 5.5 },
+      { name: "Kolkata, India", lat: 22.57, lon: 88.36, tz: "Asia/Kolkata", offset: 5.5 },
+      { name: "London, UK", lat: 51.51, lon: -0.13, tz: "Europe/London", offset: 0 },
+      { name: "Mumbai, India", lat: 19.08, lon: 72.88, tz: "Asia/Kolkata", offset: 5.5 },
+      { name: "New Delhi, India", lat: 28.61, lon: 77.21, tz: "Asia/Kolkata", offset: 5.5 },
       { name: "New York, NY, USA", lat: 40.71, lon: -74.01, tz: "America/New_York", offset: -5 },
-      { name: "London, UK", lat: 51.51, lon: -0.13, tz: "Europe/London", offset: 0 }
+      { name: "Varanasi, India", lat: 25.32, lon: 82.97, tz: "Asia/Kolkata", offset: 5.5 }
     ],
-    gotras: ["Unknown", "Kasyapa", "Bharadwaja", "Vashistha", "Vishwamitra", "Agastya", "Atri", "Gautama", "Jamadagni", "Sandilya", "Bhrigu", "Garg"],
-    tyoharTypes: ["Tyohar", "Vivah / Shaadi", "Mundan Sanskar", "Naamkaran", "Griha Pravesh", "Satyanarayan Puja", "Janmadin"]
+    gotras: ["Unknown", "Agastya", "Atri", "Bharadwaja", "Bhrigu", "Garg", "Gautama", "Jamadagni", "Kasyapa", "Katsayan", "Sandilya", "Vashistha", "Vishwamitra"],
+    tyoharTypes: ["Annaprashan", "Griha Pravesh", "Janmadin", "Mundan Sanskar", "Naamkaran", "Satyanarayan Puja", "Tyohar/Event", "Vivah / Shaadi"]
   };
 
-  const TRUSTED_TIMEZONES = ["Asia/Kolkata", "America/Chicago", "America/New_York", "America/Denver", "America/Los_Angeles", "Europe/London", "Asia/Singapore"];
-  const HINDI_VAARS = ["Raviwar (Sunday)", "Somwar (Monday)", "Mangalwar (Tuesday)", "Budhwar (Wednesday)", "Guruwar (Thursday)", "Shukrawar (Friday)", "Shaniwar (Saturday)"];
+  const TRUSTED_TIMEZONES = ["America/Chicago", "America/Denver", "America/Los_Angeles", "America/New_York", "Asia/Kolkata", "Asia/Singapore", "Europe/London"].sort((a, b) => a.localeCompare(b));
 
-  // English Sun Sign Derivation (Not Editable)
+  function sortAlpha(arr) {
+    return [...arr].sort((a, b) => String(a).localeCompare(String(b)));
+  }
+
+  function populateDropdownOptions(selectElId, items, selectedVal = '') {
+    const el = document.getElementById(selectElId);
+    if (!el) return;
+    const sorted = sortAlpha(items);
+    el.innerHTML = sorted.map(x => `<option value="${x}" ${x === selectedVal ? 'selected' : ''}>${x}</option>`).join('');
+  }
+
+  function populateAllStandardPickers() {
+    const cityNames = (MASTER_CONFIG.cities || []).map(c => c.name);
+    populateDropdownOptions('f_mool', cityNames, KARTA_DEFAULT_CITY);
+    populateDropdownOptions('f_gotra', MASTER_CONFIG.gotras, 'Unknown');
+    populateDropdownOptions('m_gotra', MASTER_CONFIG.gotras, 'Unknown');
+    populateDropdownOptions('m_residence', cityNames, KARTA_DEFAULT_CITY);
+    populateDropdownOptions('m_pob', cityNames, KARTA_DEFAULT_CITY);
+    populateDropdownOptions('new_father_pob', cityNames, KARTA_DEFAULT_CITY);
+    populateDropdownOptions('new_mother_pob', cityNames, KARTA_DEFAULT_CITY);
+    populateDropdownOptions('p_pod', cityNames, KARTA_DEFAULT_CITY);
+    populateDropdownOptions('p_poc', cityNames, KARTA_DEFAULT_CITY);
+    populateDropdownOptions('p_shraddhaTithi', SHRADDHA_TITHI_OPTIONS, 'Unknown');
+    populateDropdownOptions('t_type', MASTER_CONFIG.tyoharTypes, 'Tyohar/Event');
+    populateDropdownOptions('t_location', cityNames, KARTA_DEFAULT_CITY);
+    populateDropdownOptions('t_tz', TRUSTED_TIMEZONES, KARTA_DEFAULT_TZ);
+    populateDropdownOptions('calCityPicker', cityNames, KARTA_DEFAULT_CITY);
+    populateDropdownOptions('kp_city', cityNames, KARTA_DEFAULT_CITY);
+    populateDropdownOptions('kp_tz', TRUSTED_TIMEZONES, KARTA_DEFAULT_TZ);
+  }
+
+  function getCityObj(cityName) {
+    return (MASTER_CONFIG.cities || []).find(c => c.name === cityName) || MASTER_CONFIG.cities[0];
+  }
+
+  function syncTimezoneFromCity(citySelectId, tzSelectId) {
+    const cObj = getCityObj(document.getElementById(citySelectId).value);
+    if (cObj && cObj.tz) {
+      const tzEl = document.getElementById(tzSelectId);
+      if (![...tzEl.options].some(o => o.value === cObj.tz)) tzEl.innerHTML += `<option value="${cObj.tz}">${cObj.tz}</option>`;
+      tzEl.value = cObj.tz;
+    }
+  }
+
+  // Interactive Map Pin Modal (Leaflet + Open-Meteo Reverse Geocode)
+  let MAP_INSTANCE = null;
+  let MAP_MARKER = null;
+  let PIN_TARGET_CONTEXT = null;
+  let PINNED_META = { lat: 25.32, lon: 82.97, tz: 'Asia/Kolkata', offset: 5.5 };
+
+  function openMapPinModalFor(targetCtx) {
+    PIN_TARGET_CONTEXT = targetCtx;
+    document.getElementById('mapPinModal').style.display = 'flex';
+    setTimeout(() => {
+      if (!MAP_INSTANCE) {
+        MAP_INSTANCE = L.map('leafletMapBox').setView([25.32, 82.97], 5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap'
+        }).addTo(MAP_INSTANCE);
+
+        MAP_INSTANCE.on('click', async function(e) {
+          placeMapPin(e.latlng.lat, e.latlng.lng);
+        });
+      }
+      MAP_INSTANCE.invalidateSize();
+      const seedCity = document.getElementById('configNewValueInput')?.value.trim() || KARTA_DEFAULT_CITY;
+      const cObj = getCityObj(seedCity);
+      placeMapPin(cObj.lat || 25.32, cObj.lon || 82.97, cObj.name);
+    }, 120);
+  }
+
+  async function placeMapPin(lat, lon, presetName = '') {
+    if (!MAP_MARKER) {
+      MAP_MARKER = L.marker([lat, lon], { draggable: true }).addTo(MAP_INSTANCE);
+      MAP_MARKER.on('dragend', function(ev) {
+        const pt = ev.target.getLatLng();
+        placeMapPin(pt.lat, pt.lng);
+      });
+    } else {
+      MAP_MARKER.setLatLng([lat, lon]);
+    }
+    MAP_INSTANCE.setView([lat, lon], Math.max(MAP_INSTANCE.getZoom(), 9));
+
+    let offset = Math.round((lon / 15) * 2) / 2;
+    let tz = KARTA_DEFAULT_TZ;
+    let resolvedName = presetName || `Pinned (${lat.toFixed(3)}, ${lon.toFixed(3)})`;
+
+    try {
+      const res = await fetch(`https://geocoding-api.open-meteo.com/v1/reverse?latitude=${lat}&longitude=${lon}&count=1&language=en&format=json`);
+      const data = await res.json();
+      if (data.results && data.results.length > 0) {
+        const r = data.results[0];
+        resolvedName = `${r.name}${r.admin1 ? ', ' + r.admin1 : ''}${r.country ? ', ' + r.country : ''}`;
+        if (r.timezone) tz = r.timezone;
+        if (r.country_code === 'IN') offset = 5.5;
+      }
+    } catch (e) {}
+
+    PINNED_META = { lat, lon, tz, offset };
+    document.getElementById('pinCityName').value = resolvedName;
+    document.getElementById('pinCoordsSummary').value = `${lat.toFixed(4)}°, ${lon.toFixed(4)}° • ${tz}`;
+  }
+
+  async function searchMapPinPlace() {
+    const q = document.getElementById('mapSearchQuery').value.trim();
+    if (!q) return;
+    try {
+      const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=en&format=json`);
+      const data = await res.json();
+      if (data.results && data.results.length > 0) {
+        const r = data.results[0];
+        const label = `${r.name}${r.admin1 ? ', ' + r.admin1 : ''}${r.country ? ', ' + r.country : ''}`;
+        placeMapPin(r.latitude, r.longitude, label);
+      }
+    } catch (e) {}
+  }
+
+  async function confirmPinnedCity() {
+    const cityName = document.getElementById('pinCityName').value.trim();
+    if (!cityName) return alert("Please enter or select a city name.");
+    const newCityObj = {
+      name: cityName,
+      lat: PINNED_META.lat,
+      lon: PINNED_META.lon,
+      tz: PINNED_META.tz,
+      offset: PINNED_META.offset
+    };
+
+    if (!MASTER_CONFIG.cities.some(c => c.name === cityName)) {
+      MASTER_CONFIG.cities.push(newCityObj);
+      await db.collection("platform_config").doc("master_dropdowns").set(MASTER_CONFIG);
+    }
+
+    populateAllStandardPickers();
+    if (PIN_TARGET_CONTEXT && PIN_TARGET_CONTEXT !== 'config') {
+      const targetEl = document.getElementById(PIN_TARGET_CONTEXT);
+      if (targetEl) {
+        targetEl.value = cityName;
+        targetEl.dispatchEvent(new Event('change'));
+      }
+    } else if (document.getElementById('configCatSelect').value === 'cities') {
+      renderConfigValues();
+    }
+    closeMapPinModal();
+  }
+
+  function closeMapPinModal() {
+    document.getElementById('mapPinModal').style.display = 'none';
+  }
+
+  async function quickAddGotraFromSelect(selectId) {
+    const newGotra = prompt("Enter new Gotra name to add to picker:");
+    if (!newGotra || !newGotra.trim()) return;
+    const clean = newGotra.trim();
+    if (!MASTER_CONFIG.gotras.includes(clean)) {
+      MASTER_CONFIG.gotras.push(clean);
+      await db.collection("platform_config").doc("master_dropdowns").set(MASTER_CONFIG);
+    }
+    populateDropdownOptions(selectId, MASTER_CONFIG.gotras, clean);
+  }
+
+  // English Sun Sign Derivation (Read-Only)
   function deriveEnglishBirthSign(dobStr) {
     if (!dobStr || dobStr === "Unknown") return "Unknown";
     const parts = dobStr.split('-');
@@ -659,7 +964,7 @@
     return "Pisces";
   }
 
-  // Photo Compression Helper for Free Firestore Tier
+  // Photo Compression & Viewing
   function handlePhotoUpload(input) {
     const file = input.files && input.files[0];
     if (!file) return;
@@ -673,8 +978,7 @@
         else if (h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; }
         const canvas = document.createElement('canvas');
         canvas.width = w; canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
         const compressed = canvas.toDataURL('image/jpeg', 0.62);
         document.getElementById('m_photoData').value = compressed;
         const prev = document.getElementById('m_photoPreview');
@@ -686,41 +990,11 @@
     reader.readAsDataURL(file);
   }
 
-  function getCityObj(cityName) {
-    return (MASTER_CONFIG.cities || []).find(c => c.name === cityName) || MASTER_CONFIG.cities[0];
-  }
-
-  function syncTimezoneFromCity(citySelectId, tzSelectId) {
-    const cObj = getCityObj(document.getElementById(citySelectId).value);
-    if (cObj && cObj.tz) {
-      const tzEl = document.getElementById(tzSelectId);
-      if (![...tzEl.options].some(o => o.value === cObj.tz)) tzEl.innerHTML += `<option value="${cObj.tz}">${cObj.tz}</option>`;
-      tzEl.value = cObj.tz;
-    }
-  }
-
-  function populateDropdownOptions(selectElId, items, selectedVal = '') {
-    const el = document.getElementById(selectElId);
-    if (!el) return;
-    el.innerHTML = items.map(x => `<option value="${x}" ${x === selectedVal ? 'selected' : ''}>${x}</option>`).join('');
-  }
-
-  function populateAllStandardPickers() {
-    const cityNames = (MASTER_CONFIG.cities || []).map(c => c.name);
-    populateDropdownOptions('f_gotra', MASTER_CONFIG.gotras);
-    populateDropdownOptions('m_gotra', MASTER_CONFIG.gotras);
-    populateDropdownOptions('m_residence', cityNames, KARTA_DEFAULT_CITY);
-    populateDropdownOptions('m_pob', cityNames, KARTA_DEFAULT_CITY);
-    populateDropdownOptions('new_father_pob', cityNames, KARTA_DEFAULT_CITY);
-    populateDropdownOptions('new_mother_pob', cityNames, KARTA_DEFAULT_CITY);
-    populateDropdownOptions('p_pod', cityNames, KARTA_DEFAULT_CITY);
-    populateDropdownOptions('p_poc', cityNames, KARTA_DEFAULT_CITY);
-    populateDropdownOptions('t_type', MASTER_CONFIG.tyoharTypes);
-    populateDropdownOptions('t_location', cityNames, KARTA_DEFAULT_CITY);
-    populateDropdownOptions('t_tz', TRUSTED_TIMEZONES, KARTA_DEFAULT_TZ);
-    populateDropdownOptions('calCityPicker', cityNames, KARTA_DEFAULT_CITY);
-    populateDropdownOptions('kp_city', cityNames, KARTA_DEFAULT_CITY);
-    populateDropdownOptions('kp_tz', TRUSTED_TIMEZONES, KARTA_DEFAULT_TZ);
+  function viewFullPhoto(src, name = 'Person') {
+    if (!src) return;
+    document.getElementById('photoModalTitle').innerText = `📷 ${name}`;
+    document.getElementById('photoModalImg').src = src;
+    document.getElementById('photoViewModal').style.display = 'flex';
   }
 
   // Auth & Super Admin
@@ -805,7 +1079,7 @@
   function renderSuperAdminsList() {
     const box = document.getElementById('superAdminsListBox');
     if (!box) return;
-    box.innerHTML = SUPER_ADMIN_EMAILS.map(email => `
+    box.innerHTML = sortAlpha(SUPER_ADMIN_EMAILS).map(email => `
       <span style="background:#f3e8ff; color:#581c87; padding:4px 9px; border-radius:8px; font-size:0.78rem; font-weight:600; display:inline-flex; align-items:center; gap:6px;">
         🛡️ ${email}
         ${SUPER_ADMIN_EMAILS.length > 1 ? `<button class="btn btn-danger btn-sm" style="padding:1px 5px;" onclick="removeSuperAdminEmail('${email}')">✕</button>` : ''}
@@ -813,7 +1087,6 @@
     `).join('');
   }
 
-  // Karta Prefs
   function openKartaPrefsModal() {
     populateAllStandardPickers();
     document.getElementById('kp_city').value = KARTA_DEFAULT_CITY;
@@ -830,29 +1103,31 @@
     closeModals();
   }
 
-  // Google Maps Link & Configurable City/Dropdowns
-  function updateGmapsLink() {
-    const q = encodeURIComponent(document.getElementById('configNewValueInput').value.trim() || 'India');
-    document.getElementById('gmapsPickerLink').href = `https://www.google.com/maps/search/?api=1&query=${q}`;
-  }
-
   function renderConfigValues() {
     const cat = document.getElementById('configCatSelect').value;
     const list = MASTER_CONFIG[cat] || [];
     const container = document.getElementById('configValuesList');
     if (cat === 'cities') {
-      container.innerHTML = list.map((c, idx) => `
-        <span style="background:#eff6ff; border:1px solid #bfdbfe; padding:5px 9px; border-radius:7px; font-size:0.78rem; display:inline-flex; align-items:center; gap:6px;">
-          🌍 <strong>${c.name}</strong> <small style="color:var(--muted);">(${c.lat.toFixed(2)}°, ${c.lon.toFixed(2)}° | ${c.tz})</small>
-          <button type="button" class="btn btn-danger btn-sm" style="padding:1px 4px;" onclick="removeMasterConfigValue('cities', ${idx})">✕</button>
-        </span>
-      `).join('');
+      const sortedCities = [...list].sort((a, b) => a.name.localeCompare(b.name));
+      container.innerHTML = sortedCities.map(c => {
+        const realIdx = MASTER_CONFIG.cities.findIndex(x => x.name === c.name);
+        return `
+          <span style="background:#eff6ff; border:1px solid #bfdbfe; padding:5px 9px; border-radius:7px; font-size:0.78rem; display:inline-flex; align-items:center; gap:6px;">
+            🌍 <strong>${c.name}</strong> <small style="color:var(--muted);">(${c.lat.toFixed(2)}°, ${c.lon.toFixed(2)}° | ${c.tz})</small>
+            <button type="button" class="btn btn-danger btn-sm" style="padding:1px 4px;" onclick="removeMasterConfigValue('cities', ${realIdx})">✕</button>
+          </span>
+        `;
+      }).join('');
     } else {
-      container.innerHTML = list.map((val, idx) => `
-        <span style="background:#fff3e0; border:1px solid var(--border); padding:4px 8px; border-radius:6px; font-size:0.8rem; display:inline-flex; align-items:center; gap:6px;">
-          ${val} <button type="button" class="btn btn-danger btn-sm" style="padding:1px 4px;" onclick="removeMasterConfigValue('${cat}', ${idx})">✕</button>
-        </span>
-      `).join('');
+      const sorted = sortAlpha(list);
+      container.innerHTML = sorted.map(val => {
+        const realIdx = MASTER_CONFIG[cat].indexOf(val);
+        return `
+          <span style="background:#fff3e0; border:1px solid var(--border); padding:4px 8px; border-radius:6px; font-size:0.8rem; display:inline-flex; align-items:center; gap:6px;">
+            ${val} <button type="button" class="btn btn-danger btn-sm" style="padding:1px 4px;" onclick="removeMasterConfigValue('${cat}', ${realIdx})">✕</button>
+          </span>
+        `;
+      }).join('');
     }
   }
 
@@ -872,7 +1147,7 @@
           let offset = Math.round((p.longitude / 15) * 2) / 2;
           if (p.country_code === "IN") offset = 5.5;
           cityObj = {
-            name: `${p.name}, ${p.admin1 ? p.admin1 + ', ' : ''}${p.country || ''}`.replace(/,\s*$/, ''),
+            name: `${p.name}${p.admin1 ? ', ' + p.admin1 : ''}${p.country ? ', ' + p.country : ''}`,
             lat: p.latitude, lon: p.longitude, tz: p.timezone || KARTA_DEFAULT_TZ, offset
           };
           statusEl.innerText = `✅ Resolved: ${cityObj.name} (${cityObj.lat.toFixed(2)}°, ${cityObj.lon.toFixed(2)}° | ${cityObj.tz})`;
@@ -880,7 +1155,7 @@
       } catch (e) {}
       MASTER_CONFIG.cities.push(cityObj);
     } else {
-      MASTER_CONFIG[cat].push(val);
+      if (!MASTER_CONFIG[cat].includes(val)) MASTER_CONFIG[cat].push(val);
     }
     document.getElementById('configNewValueInput').value = '';
     await db.collection("platform_config").doc("master_dropdowns").set(MASTER_CONFIG);
@@ -889,17 +1164,12 @@
   }
 
   async function removeMasterConfigValue(cat, idx) {
+    if (idx < 0) return;
     MASTER_CONFIG[cat].splice(idx, 1);
     await db.collection("platform_config").doc("master_dropdowns").set(MASTER_CONFIG);
     populateAllStandardPickers();
     renderConfigValues();
   }
-
-  // Panchang + Sunrise/Sunset/Moonrise/Moonset Calculator
-  const NAKSHATRAS = ["Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha","Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha","Mula","Purva Ashadha","Uttara Ashadha","Shravana","Dhanishta","Shatabhisha","Purva Bhadrapada","Uttara Bhadrapada","Revati"];
-  const RASHIS = ["Mesha","Vrishabha","Mithuna","Karka","Simha","Kanya","Tula","Vrishchika","Dhanu","Makara","Kumbha","Meena"];
-  const TITHI_NAMES = ["Pratipada","Dwitiya","Tritiya","Chaturthi","Panchami","Shashthi","Saptami","Ashtami","Navami","Dashami","Ekadashi","Dwadashi","Trayodashi","Chaturdashi","Purnima / Amavasya"];
-  const HINDU_MASAS = ["Chaitra","Vaishakha","Jyeshtha","Ashadha","Shravana","Bhadrapada","Ashwin","Kartika","Margashirsha","Pausha","Magha","Phalguna"];
 
   function formatMinutesToTime(totalMins) {
     const m = ((Math.round(totalMins) % 1440) + 1440) % 1440;
@@ -914,7 +1184,7 @@
     const cityObj = getCityObj(cityName);
     const offsetHrs = cityObj ? cityObj.offset : 5.5;
     if (!dateStr || dateStr === "Unknown") {
-      return { nakshatra: "Unknown", pada: "Unknown", rashi: "Unknown", shortTithi: "Unknown", fullTithi: "Unknown", masa: "Unknown", paksha: "", tithiName: "Unknown", sunrise: "-", sunset: "-", moonrise: "-", moonset: "-", cityObj };
+      return { nakshatra: "Unknown", pada: "Unknown", rashi: "Unknown", shortTithi: "Unknown", fullTithi: "Unknown", masa: "Unknown", paksha: "", tithiName: "Unknown", vaar: "Unknown", sunrise: "-", sunset: "-", moonrise: "-", moonset: "-", cityObj };
     }
     const [yyyy, mm, dd] = dateStr.split('-').map(Number);
     const [hh, min] = (timeStr || "12:00").split(':').map(Number);
@@ -949,7 +1219,6 @@
     const masa = HINDU_MASAS[(Math.floor(siderealSun / 30) + 1) % 12];
     const vsYear = mm >= 4 ? yyyy + 57 : yyyy + 56;
 
-    // Approximate Sunrise, Sunset, Moonrise, Moonset in local city minutes
     const latRad = ((cityObj && cityObj.lat) || 25) * Math.PI / 180;
     const declRad = 0.409 * Math.sin((2 * Math.PI / 365) * (dd + (mm - 1) * 30 - 81));
     const cosHa = Math.max(-0.98, Math.min(0.98, -Math.tan(latRad) * Math.tan(declRad)));
@@ -957,7 +1226,6 @@
     const solarNoonLocalMins = 720 - (((cityObj ? cityObj.lon : 0) / 15) - offsetHrs) * 60;
     const sunriseMins = solarNoonLocalMins - (dayLengthHrs * 30);
     const sunsetMins = solarNoonLocalMins + (dayLengthHrs * 30);
-
     const moonLagMins = Math.round((diff / 360) * 1440);
     const moonriseMins = sunriseMins + moonLagMins;
     const moonsetMins = moonriseMins + 735;
@@ -1010,7 +1278,7 @@
     document.getElementById('m_tithi').value = p.fullTithi;
   }
 
-  // Families & Super Admin Tree Viewing
+  // Families & Super Admin
   function initFamiliesListener() {
     db.collection("families").onSnapshot(snapshot => {
       const select = document.getElementById('familyTenantSelect');
@@ -1048,6 +1316,7 @@
 
   function switchFamilyTenant(famId) {
     CURRENT_FAMILY_ID = famId;
+    TREE_POSITIONS = {};
     activateFamilyTenant(famId);
   }
 
@@ -1070,16 +1339,17 @@
 
   function openFamilyModal(isEdit) {
     if (!isEdit && !IS_SUPER_ADMIN) return alert("Only Super Admin can create a new Mool/Khandan.");
+    populateAllStandardPickers();
     document.getElementById('f_mode').value = isEdit ? 'edit' : 'create';
     document.getElementById('familyModalTitle').innerText = isEdit ? '✏️ Mool Settings' : '🛡️ + New Mool/Khandan';
     if (isEdit && ACTIVE_FAMILY_DATA) {
       document.getElementById('f_name').value = ACTIVE_FAMILY_DATA.familyName || '';
-      document.getElementById('f_mool').value = ACTIVE_FAMILY_DATA.mool || '';
+      document.getElementById('f_mool').value = ACTIVE_FAMILY_DATA.mool || KARTA_DEFAULT_CITY;
       document.getElementById('f_gotra').value = ACTIVE_FAMILY_DATA.defaultGotra || 'Unknown';
       document.getElementById('f_kartas').value = (ACTIVE_FAMILY_DATA.kartas || []).join(', ');
     } else {
       document.getElementById('f_name').value = '';
-      document.getElementById('f_mool').value = '';
+      document.getElementById('f_mool').value = KARTA_DEFAULT_CITY;
       document.getElementById('f_gotra').value = 'Unknown';
       document.getElementById('f_kartas').value = CURRENT_USER_EMAIL;
     }
@@ -1089,7 +1359,7 @@
   async function saveFamilyMool() {
     const mode = document.getElementById('f_mode').value;
     const familyName = document.getElementById('f_name').value.trim() || 'Family Vansh';
-    const mool = document.getElementById('f_mool').value.trim() || 'Main';
+    const mool = document.getElementById('f_mool').value;
     const defaultGotra = document.getElementById('f_gotra').value;
     const kartas = document.getElementById('f_kartas').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
 
@@ -1106,7 +1376,34 @@
     closeModals();
   }
 
-  // Exclusive Dropdowns: Assigned Father/Mother/Spouse/Children don't appear in conflicting lists
+  // Parent selection -> Auto-inherit Father's Gotra and lock if known
+  function onParentSelectionChanged(which) {
+    checkParentInlineToggle(which);
+    applyFatherGotraInheritance();
+  }
+
+  function applyFatherGotraInheritance() {
+    const members = ACTIVE_FAMILY_DATA?.members || [];
+    const fatherId = document.getElementById('m_fatherId').value;
+    const gotraEl = document.getElementById('m_gotra');
+    const addBtn = document.getElementById('addGotraInlineBtn');
+    const lbl = document.getElementById('gotraFieldLabel');
+
+    if (fatherId && fatherId !== '__ADD_NEW__') {
+      const father = members.find(m => m.id === fatherId);
+      if (father && father.gotra && father.gotra !== 'Unknown') {
+        populateDropdownOptions('m_gotra', MASTER_CONFIG.gotras, father.gotra);
+        gotraEl.disabled = true;
+        addBtn.disabled = true;
+        lbl.innerText = `Birth Gotra (Auto-inherited from Father: ${father.name} — Locked)`;
+        return;
+      }
+    }
+    gotraEl.disabled = false;
+    addBtn.disabled = false;
+    lbl.innerText = 'Birth Gotra (Can be Unknown; auto-inherited from Father when Father is selected)';
+  }
+
   function refreshMemberRelationDropdowns(selF = '', selM = '', selS = '') {
     const members = ACTIVE_FAMILY_DATA ? ACTIVE_FAMILY_DATA.members || [] : [];
     const curId = document.getElementById('m_id').value;
@@ -1125,7 +1422,7 @@
       if (assignedSpouseIds.has(p.id) && p.id !== selF) return false;
       if (childYear && p.dob && p.dob !== 'Unknown') return (childYear - new Date(p.dob).getFullYear()) >= 18;
       return true;
-    });
+    }).sort((a, b) => a.name.localeCompare(b.name));
 
     const motherCandidates = members.filter(p => {
       if (p.id === curId || p.gender === 'Male') return false;
@@ -1133,7 +1430,7 @@
       if (assignedSpouseIds.has(p.id) && p.id !== selM) return false;
       if (childYear && p.dob && p.dob !== 'Unknown') return (childYear - new Date(p.dob).getFullYear()) >= 18;
       return true;
-    });
+    }).sort((a, b) => a.name.localeCompare(b.name));
 
     const spouseCandidates = members.filter(p => {
       if (p.id === curId || p.gender === gender) return false;
@@ -1144,7 +1441,7 @@
         return Math.abs(childYear - new Date(p.dob).getFullYear()) <= 12;
       }
       return true;
-    });
+    }).sort((a, b) => a.name.localeCompare(b.name));
 
     const fSel = document.getElementById('m_fatherId');
     const mSel = document.getElementById('m_motherId');
@@ -1152,13 +1449,14 @@
 
     fSel.innerHTML = `<option value="">-- Unknown --</option><option value="__ADD_NEW__">➕ Add New Father Inline...</option>` + fatherCandidates.map(p => `<option value="${p.id}">${p.name} (DOB: ${p.dob || 'Unknown'})</option>`).join('');
     mSel.innerHTML = `<option value="">-- Unknown --</option><option value="__ADD_NEW__">➕ Add New Mother Inline...</option>` + motherCandidates.map(p => `<option value="${p.id}">${p.name} (DOB: ${p.dob || 'Unknown'})</option>`).join('');
-    sSel.innerHTML = `<option value="">-- None / Unknown --</option>` + spouseCandidates.map(p => `<option value="${p.id}">${p.name} (DOB: ${p.dob || 'Unknown'})</option>`).join('');
+    sSel.innerHTML = `<option value="">-- None / Unknown --</option>` + spouseCandidates.map(c => `<option value="${c.id}">${c.name} (DOB: ${c.dob || 'Unknown'} • Gotra: ${c.gotra || 'Unknown'})</option>`).join('');
 
     if (selF) fSel.value = selF;
     if (selM) mSel.value = selM;
     if (selS) sSel.value = selS;
     checkParentInlineToggle('father');
     checkParentInlineToggle('mother');
+    applyFatherGotraInheritance();
   }
 
   function checkParentInlineToggle(which) {
@@ -1169,12 +1467,9 @@
   function copyContactFromLinked(sourceKind) {
     const members = ACTIVE_FAMILY_DATA?.members || [];
     const idMap = {}; members.forEach(m => idMap[m.id] = m);
-    let src = null;
-    if (sourceKind === 'parent') {
-      src = idMap[document.getElementById('m_fatherId').value] || idMap[document.getElementById('m_motherId').value];
-    } else {
-      src = idMap[document.getElementById('m_spouseId').value];
-    }
+    const src = sourceKind === 'parent'
+      ? (idMap[document.getElementById('m_fatherId').value] || idMap[document.getElementById('m_motherId').value])
+      : idMap[document.getElementById('m_spouseId').value];
     if (!src) return alert(`Select a ${sourceKind} first to copy details.`);
     if (src.email) document.getElementById('m_email').value = src.email;
     if (src.phone) document.getElementById('m_phone').value = src.phone;
@@ -1188,7 +1483,7 @@
     div.className = 'dish-item-box rem-slice-row';
     div.innerHTML = `
       <div class="row-2" style="margin-bottom:5px;">
-        <input type="text" class="rem-name" placeholder="Spouse Name" value="${slice.spouseName || ''}">
+        <input type="text" class="rem-name" placeholder="Prior Spouse Name" value="${slice.spouseName || ''}">
         <select class="rem-status">
           <option value="Swargvasi" ${slice.status === 'Swargvasi' ? 'selected' : ''}>Prior Spouse: Swargvasi</option>
           <option value="Divorced" ${slice.status === 'Divorced' ? 'selected' : ''}>Prior Spouse: Divorced</option>
@@ -1263,7 +1558,8 @@
     list.push({
       id: newId, name: pName, gender: which === 'father' ? 'Male' : 'Female',
       gotra: document.getElementById('m_gotra').value || 'Unknown',
-      dob: pDob, pob: pPob, rashi: pJyotish.rashi || 'Unknown', nakshatra: pJyotish.nakshatra || 'Unknown', pada: pJyotish.pada || 'Unknown', tithi: pJyotish.fullTithi || 'Unknown'
+      dob: pDob, pob: pPob, zodiac: deriveEnglishBirthSign(pDob),
+      rashi: pJyotish.rashi || 'Unknown', nakshatra: pJyotish.nakshatra || 'Unknown', pada: pJyotish.pada || 'Unknown', tithi: pJyotish.fullTithi || 'Unknown'
     });
     return newId;
   }
@@ -1289,6 +1585,13 @@
 
     const spouseId = document.getElementById('m_spouseId').value;
     const dobVal = document.getElementById('m_dob').value || 'Unknown';
+    let gotraVal = document.getElementById('m_gotra').value || 'Unknown';
+
+    // Inherit from Father if known
+    if (fatherId) {
+      const fNode = members.find(x => x.id === fatherId);
+      if (fNode && fNode.gotra && fNode.gotra !== 'Unknown') gotraVal = fNode.gotra;
+    }
 
     const remarriages = [];
     document.querySelectorAll('#remarriageList .rem-slice-row').forEach(row => {
@@ -1296,8 +1599,7 @@
       const status = row.querySelector('.rem-status').value;
       if (spName) {
         remarriages.push({
-          spouseName: spName,
-          status,
+          spouseName: spName, status,
           marrDate: row.querySelector('.rem-date').value.trim() || 'Unknown',
           marrPlace: row.querySelector('.rem-place').value.trim() || 'Unknown'
         });
@@ -1305,12 +1607,18 @@
     });
 
     const existing = members.find(x => x.id === id) || {};
+    const oldSpouseId = existing.spouseId;
+    if (oldSpouseId && oldSpouseId !== spouseId) {
+      const oldIdx = members.findIndex(x => x.id === oldSpouseId);
+      if (oldIdx >= 0) members[oldIdx].spouseId = '';
+    }
+
     const memberObj = {
       ...existing,
       id,
       name: document.getElementById('m_name').value.trim(),
       gender: document.getElementById('m_gender').value,
-      gotra: document.getElementById('m_gotra').value || 'Unknown',
+      gotra: gotraVal,
       photo: document.getElementById('m_photoData').value || '',
       email: emailVal,
       phone: document.getElementById('m_phone').value.trim(),
@@ -1333,12 +1641,19 @@
     const idx = members.findIndex(x => x.id === id);
     if (idx >= 0) members[idx] = memberObj; else members.push(memberObj);
 
+    // Bidirectional Spouse Sync + Wife's Gotra updates to Husband's Gotra
     if (spouseId) {
       const sIdx = members.findIndex(x => x.id === spouseId);
       if (sIdx >= 0) {
         members[sIdx].spouseId = id;
-        if (!members[sIdx].marrDate && memberObj.marrDate) members[sIdx].marrDate = memberObj.marrDate;
-        if (!members[sIdx].marrPlace && memberObj.marrPlace) members[sIdx].marrPlace = memberObj.marrPlace;
+        members[sIdx].marrDate = memberObj.marrDate;
+        members[sIdx].marrPlace = memberObj.marrPlace;
+        if (memberObj.gender === 'Male' && memberObj.gotra && memberObj.gotra !== 'Unknown') {
+          members[sIdx].gotra = memberObj.gotra;
+        } else if (members[sIdx].gender === 'Male' && members[sIdx].gotra && members[sIdx].gotra !== 'Unknown') {
+          memberObj.gotra = members[sIdx].gotra;
+          members[idx] = memberObj;
+        }
       }
     }
 
@@ -1350,8 +1665,9 @@
   function openPitruModal(memberId = null) {
     populateAllStandardPickers();
     const sel = document.getElementById('p_memberId');
-    const members = ACTIVE_FAMILY_DATA ? (ACTIVE_FAMILY_DATA.members || []) : [];
-    sel.innerHTML = members.map(m => `<option value="${m.id}">${m.name} (${m.gender})</option>`).join('');
+    const members = sortAlpha((ACTIVE_FAMILY_DATA?.members || []).map(m => m.name));
+    const list = (ACTIVE_FAMILY_DATA?.members || []).sort((a, b) => a.name.localeCompare(b.name));
+    sel.innerHTML = list.map(m => `<option value="${m.id}">${m.name} (${m.gender})</option>`).join('');
     if (memberId) sel.value = memberId;
     loadPitruMemberFields();
     document.getElementById('pitruModal').style.display = 'flex';
@@ -1365,7 +1681,7 @@
     document.getElementById('p_pod').value = m.pod || KARTA_DEFAULT_CITY;
     document.getElementById('p_doc').value = m.doc || '';
     document.getElementById('p_poc').value = m.poc || KARTA_DEFAULT_CITY;
-    document.getElementById('p_shraddhaTithi').value = m.shraddhaTithi || '';
+    document.getElementById('p_shraddhaTithi').value = m.shraddhaTithi || 'Unknown';
     document.getElementById('p_notes').value = m.pitruNotes || '';
   }
 
@@ -1374,7 +1690,8 @@
     const pod = document.getElementById('p_pod').value;
     if (!dod || dod === 'Unknown') return;
     const p = computeVedicPanchangForCity(dod, "12:00", pod);
-    document.getElementById('p_shraddhaTithi').value = `${p.shortTithi} (Shraddha Tithi)`;
+    const matchingOpt = SHRADDHA_TITHI_OPTIONS.find(o => o.includes(p.tithiName)) || "Ashwin Krishna Amavasya (Sarva Pitru)";
+    document.getElementById('p_shraddhaTithi').value = matchingOpt;
   }
 
   async function savePitruDetails() {
@@ -1388,14 +1705,35 @@
       pod: document.getElementById('p_pod').value,
       doc: document.getElementById('p_doc').value.trim() || 'Unknown',
       poc: document.getElementById('p_poc').value,
-      shraddhaTithi: document.getElementById('p_shraddhaTithi').value.trim() || 'Unknown',
+      shraddhaTithi: document.getElementById('p_shraddhaTithi').value || 'Unknown',
       pitruNotes: document.getElementById('p_notes').value.trim()
     };
     await db.collection("families").doc(CURRENT_FAMILY_ID).update({ members });
     closeModals();
   }
 
-  // Unified Tyohar (Rasoi, Ingredients, Samagri, Vidhi, Hindi Vaar/Tithi & General Notes)
+  // Tyohar/Event + Recurrence
+  function toggleRecurrenceFields() {
+    const freq = document.getElementById('t_recurFreq').value;
+    const show = freq !== 'None';
+    document.getElementById('recurCalGroup').style.display = show ? 'block' : 'none';
+    document.getElementById('recurRuleGroup').style.display = show ? 'block' : 'none';
+    onRecurrenceBasisChanged();
+  }
+
+  function onRecurrenceBasisChanged() {
+    const freq = document.getElementById('t_recurFreq').value;
+    const basis = document.getElementById('t_recurCal').value;
+    const vaarTithi = document.getElementById('t_hindiVaarTithi').value;
+    const gDate = document.getElementById('t_date').value;
+    if (freq === 'None') return;
+    if (basis === 'Hindu') {
+      document.getElementById('t_recurRule').placeholder = `e.g., ${freq} on ${vaarTithi || 'Hindu Tithi/Vaar'}`;
+    } else {
+      document.getElementById('t_recurRule').placeholder = `e.g., ${freq} on Gregorian ${gDate || 'Date'}`;
+    }
+  }
+
   function addRasoiDishRow(containerId, dishName = '', ingredientsArr = []) {
     const container = document.getElementById(containerId);
     const dishDiv = document.createElement('div');
@@ -1467,12 +1805,15 @@
     if (editId && ACTIVE_FAMILY_DATA) {
       const t = (ACTIVE_FAMILY_DATA.tyohars || []).find(x => x.id === editId);
       if (t) {
-        document.getElementById('t_type').value = t.type || MASTER_CONFIG.tyoharTypes[0];
+        document.getElementById('t_type').value = t.type || 'Tyohar/Event';
         document.getElementById('t_name').value = t.name || '';
         document.getElementById('t_date').value = t.date || '';
         document.getElementById('t_location').value = t.location || KARTA_DEFAULT_CITY;
         document.getElementById('t_tz').value = t.tz || KARTA_DEFAULT_TZ;
         document.getElementById('t_hindiVaarTithi').value = t.hindiVaarTithi || '';
+        document.getElementById('t_recurFreq').value = t.recurFreq || 'None';
+        document.getElementById('t_recurCal').value = t.recurCal || 'Gregorian';
+        document.getElementById('t_recurRule').value = t.recurRule || '';
         document.getElementById('t_vidhi').value = t.vidhi || '';
         document.getElementById('t_notes').value = t.notes || '';
         document.getElementById('t_public').checked = !!t.isPublic;
@@ -1480,13 +1821,16 @@
         (t.samagriList || []).forEach(s => addSamagriRow('t_samagriBuilder', s.item, s.qty));
       }
     } else {
-      ['t_name','t_date','t_hindiVaarTithi','t_vidhi','t_notes'].forEach(id => document.getElementById(id).value = '');
+      ['t_name','t_date','t_hindiVaarTithi','t_recurRule','t_vidhi','t_notes'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('t_location').value = KARTA_DEFAULT_CITY;
       document.getElementById('t_tz').value = KARTA_DEFAULT_TZ;
+      document.getElementById('t_recurFreq').value = 'None';
+      document.getElementById('t_recurCal').value = 'Gregorian';
       document.getElementById('t_public').checked = false;
       addRasoiDishRow('t_rasoiBuilder');
       addSamagriRow('t_samagriBuilder');
     }
+    toggleRecurrenceFields();
     document.getElementById('tyoharModal').style.display = 'flex';
   }
 
@@ -1508,6 +1852,9 @@
       location: document.getElementById('t_location').value,
       tz: document.getElementById('t_tz').value,
       hindiVaarTithi: document.getElementById('t_hindiVaarTithi').value.trim(),
+      recurFreq: document.getElementById('t_recurFreq').value,
+      recurCal: document.getElementById('t_recurCal').value,
+      recurRule: document.getElementById('t_recurRule').value.trim(),
       rasoiList: collectRasoiList('t_rasoiBuilder'),
       samagriList: collectSamagriList('t_samagriBuilder'),
       vidhi: document.getElementById('t_vidhi').value.trim(),
@@ -1529,7 +1876,7 @@
     closeModals();
   }
 
-  // Interactive Draggable SVG Tree (Blue Male, Pink Female, Purple Swargvasi, Heart Between Spouses)
+  // Interactive Draggable Tree (Blue Male, Pink Female, Purple Swargvasi, Heart Between Spouses)
   let TREE_POSITIONS = {};
 
   function computeDefaultTreeCoordinates(members) {
@@ -1563,10 +1910,7 @@
 
       if (kids.length > 0) {
         const childCenters = [];
-        kids.forEach(k => {
-          const cCenter = layoutSubtree(k, depth + 1);
-          childCenters.push(cCenter);
-        });
+        kids.forEach(k => childCenters.push(layoutSubtree(k, depth + 1)));
         const avgCenter = (childCenters[0] + childCenters[childCenters.length - 1]) / 2;
         const unitWidth = spouse ? 440 : 196;
         const leftEdge = Math.max(startX, avgCenter - unitWidth / 2);
@@ -1601,15 +1945,14 @@
   }
 
   function resetTreeLayout() {
-    const members = ACTIVE_FAMILY_DATA?.members || [];
-    TREE_POSITIONS = computeDefaultTreeCoordinates(members);
+    TREE_POSITIONS = computeDefaultTreeCoordinates(ACTIVE_FAMILY_DATA?.members || []);
     renderInteractiveTree();
   }
 
   async function saveTreeLayout() {
     if (!CURRENT_FAMILY_ID) return;
     await db.collection("families").doc(CURRENT_FAMILY_ID).update({ treeLayout: TREE_POSITIONS });
-    alert("💾 Saved custom node positions!");
+    alert("💾 Saved tree node positions!");
   }
 
   function renderInteractiveTree() {
@@ -1619,7 +1962,7 @@
     if (!nodesLayer || !svg) return;
 
     if (members.length === 0) {
-      nodesLayer.innerHTML = `<div class="meta-text" style="padding:20px;">Add family members to build your interactive tree.</div>`;
+      nodesLayer.innerHTML = `<div class="meta-text" style="padding:20px;">Add people to visualize your interactive tree.</div>`;
       svg.innerHTML = '';
       return;
     }
@@ -1627,14 +1970,11 @@
     const savedLayout = ACTIVE_FAMILY_DATA.treeLayout || {};
     const defaults = computeDefaultTreeCoordinates(members);
     members.forEach(m => {
-      if (!TREE_POSITIONS[m.id]) {
-        TREE_POSITIONS[m.id] = savedLayout[m.id] || defaults[m.id] || { x: 80, y: 80 };
-      }
+      if (!TREE_POSITIONS[m.id]) TREE_POSITIONS[m.id] = savedLayout[m.id] || defaults[m.id] || { x: 80, y: 80 };
     });
 
     const idMap = {};
     members.forEach(m => idMap[m.id] = m);
-
     let nodesHtml = '';
     const drawnSpousePairs = new Set();
 
@@ -1653,7 +1993,6 @@
         </div>
       `;
 
-      // Heart between spouses (no heart badge on female node itself)
       if (m.spouseId && idMap[m.spouseId]) {
         const sp = idMap[m.spouseId];
         const spPos = TREE_POSITIONS[sp.id];
@@ -1682,7 +2021,6 @@
     let linesSvg = '';
     const drawnSpousePairs = new Set();
 
-    // 1. Horizontal Heart Line Between Spouses
     members.forEach(m => {
       if (m.spouseId && idMap[m.spouseId]) {
         const sp = idMap[m.spouseId];
@@ -1703,7 +2041,6 @@
       }
     });
 
-    // 2. Parent / Couple-Heart to Child Connector Lines
     members.forEach(child => {
       const cPos = TREE_POSITIONS[child.id];
       if (!cPos) return;
@@ -1741,17 +2078,12 @@
         let origX = TREE_POSITIONS[id].x, origY = TREE_POSITIONS[id].y;
 
         document.onmousemove = function(ev) {
-          const nx = Math.max(10, origX + (ev.clientX - startX));
-          const ny = Math.max(10, origY + (ev.clientY - startY));
-          TREE_POSITIONS[id] = { x: nx, y: ny };
-          el.style.left = `${nx}px`;
-          el.style.top = `${ny}px`;
+          TREE_POSITIONS[id] = { x: Math.max(10, origX + (ev.clientX - startX)), y: Math.max(10, origY + (ev.clientY - startY)) };
+          el.style.left = `${TREE_POSITIONS[id].x}px`;
+          el.style.top = `${TREE_POSITIONS[id].y}px`;
           redrawTreeWires();
         };
-        document.onmouseup = function() {
-          document.onmousemove = null;
-          document.onmouseup = null;
-        };
+        document.onmouseup = function() { document.onmousemove = null; document.onmouseup = null; };
       };
     });
   }
@@ -1796,7 +2128,7 @@
       members.forEach(m => {
         if (m.dob && m.dob !== 'Unknown' && m.dob.slice(5) === mmdd && !m.isDeceased) ev += `<div class="cal-ev bday">🎂 ${m.name}</div>`;
         if (m.tithi && m.tithi.includes(p.shortTithi) && !m.isDeceased) ev += `<div class="cal-ev tithi-bday">🕉️ ${m.name} Tithi</div>`;
-        if (m.isDeceased && m.shraddhaTithi && m.shraddhaTithi.includes(p.shortTithi)) ev += `<div class="cal-ev shraddha">🙏 ${m.name} Shraddha</div>`;
+        if (m.isDeceased && m.shraddhaTithi && m.shraddhaTithi.includes(p.tithiName)) ev += `<div class="cal-ev shraddha">🙏 ${m.name} Shraddha</div>`;
       });
 
       tyohars.forEach(t => { if (t.date === dateStr) ev += `<div class="cal-ev tyohar">🪔 ${t.name}</div>`; });
@@ -1818,11 +2150,66 @@
     grid.innerHTML = html;
   }
 
+  // Print / Save PDF Across All Sections & Parampara Library
+  function printCurrentActiveSection() {
+    openPrintableView(CURRENT_ACTIVE_TAB);
+  }
+
+  function openPrintableView(sectionKey, customObj = null) {
+    const famTitle = `${ACTIVE_FAMILY_DATA?.familyName || 'KulVansh'} (${ACTIVE_FAMILY_DATA?.mool || ''})`;
+    const headerBlock = `
+      <div style="display:flex; align-items:center; gap:10px; border-bottom:2px solid #9c3309; padding-bottom:10px; margin-bottom:14px;">
+        <img src="Om-logo.jpeg" alt="Om" style="width:36px; height:36px; border-radius:8px; object-fit:cover;">
+        <div>
+          <h2 style="margin:0; color:#9c3309;">${famTitle}</h2>
+          <div style="font-size:0.8rem; color:#475569;">Generated: ${new Date().toLocaleString()}</div>
+        </div>
+      </div>
+    `;
+
+    let bodyHtml = '';
+    if (customObj) {
+      const dishes = (customObj.rasoiList || []).map(d => `<li><strong>${d.dish}:</strong> ${(d.ingredients || []).map(i => `${i.item} (${i.qty})`).join(', ')}</li>`).join('') || '<li>None</li>';
+      const samagri = (customObj.samagriList || []).map(s => `<li>☐ ${s.item} ${s.qty ? `(${s.qty})` : ''}</li>`).join('') || '<li>None</li>';
+      bodyHtml = `
+        <h3>🪔 ${customObj.name} (${customObj.type || 'Parampara'})</h3>
+        <p><strong>Date:</strong> ${customObj.date || '-'} | <strong>Hindi Vaar & Tithi:</strong> ${customObj.hindiVaarTithi || '-'} | <strong>Recurrence:</strong> ${customObj.recurFreq || 'None'} (${customObj.recurCal || ''})</p>
+        <h4>🍲 Rasoi & Ingredients</h4><ul>${dishes}</ul>
+        <h4>🪔 Samagri</h4><ul style="list-style:none; padding-left:0;">${samagri}</ul>
+        <h4>📖 Vidhi</h4><p>${customObj.vidhi || '-'}</p>
+        <h4>📝 General Notes</h4><p>${customObj.notes || '-'}</p>
+      `;
+    } else if (sectionKey === 'lineage') {
+      const members = ACTIVE_FAMILY_DATA?.members || [];
+      bodyHtml = `<h3>👥 People & Jyotish Details (${members.length})</h3>` + members.map(m => `
+        <div style="border:1px solid #ecd8c2; padding:10px; border-radius:8px; margin-bottom:8px;">
+          <strong>${m.name}</strong> (${m.gender} • Birth Gotra: ${m.gotra || 'Unknown'})<br>
+          DOB: ${m.dob || 'Unknown'} | English Birth Sign: ${m.zodiac || deriveEnglishBirthSign(m.dob)} | POB: ${m.pob || 'Unknown'}<br>
+          Nakshatra: ${m.nakshatra || 'Unknown'} (${m.pada || ''}) | Rashi: ${m.rashi || 'Unknown'} | Tithi: ${m.tithi || 'Unknown'}
+        </div>
+      `).join('');
+    } else if (sectionKey === 'calendar') {
+      bodyHtml = `<h3>📅 Panchang & Calendar — ${document.getElementById('calMonthTitle').innerText}</h3><p>${document.getElementById('calLocationSub').innerText}</p>` + document.getElementById('calGrid').outerHTML;
+    } else {
+      const tyohars = ACTIVE_FAMILY_DATA?.tyohars || [];
+      bodyHtml = `<h3>🪔 Tyohar/Event Directory</h3>` + tyohars.map(t => `
+        <div style="border:1px solid #ecd8c2; padding:10px; border-radius:8px; margin-bottom:10px;">
+          <strong>${t.name}</strong> [${t.type || 'Tyohar/Event'}] — ${t.date || '-'} (${t.hindiVaarTithi || ''})<br>
+          Recurrence: ${t.recurFreq || 'None'} ${t.recurFreq && t.recurFreq !== 'None' ? `(${t.recurCal}: ${t.recurRule || ''})` : ''}<br>
+          Rasoi: ${(t.rasoiList || []).map(d => `${d.dish} [${(d.ingredients || []).map(i => `${i.item}:${i.qty}`).join(', ')}]`).join('; ') || '-'}<br>
+          Samagri: ${(t.samagriList || []).map(s => `${s.item}(${s.qty})`).join(', ') || '-'}<br>
+          Vidhi: ${t.vidhi || '-'} | Notes: ${t.notes || '-'}
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('printableContent').innerHTML = headerBlock + bodyHtml;
+    document.getElementById('printAreaModal').style.display = 'flex';
+  }
+
   // Super Admin Clean Slate
   async function executeCleanSlate() {
-    if (document.getElementById('cleanSlateConfirmInput').value.trim() !== "ERASE ALL DATA") {
-      return alert("Type 'ERASE ALL DATA' to confirm.");
-    }
+    if (document.getElementById('cleanSlateConfirmInput').value.trim() !== "ERASE ALL DATA") return alert("Type 'ERASE ALL DATA' to confirm.");
     if (!confirm("⚠️ Permanently wipe all family data?")) return;
     const snap = await db.collection("families").get();
     const batch = db.batch();
@@ -1840,19 +2227,21 @@
       const fName = m.fatherId && idMap[m.fatherId] ? idMap[m.fatherId].name : 'Unknown';
       const mName = m.motherId && idMap[m.motherId] ? idMap[m.motherId].name : 'Unknown';
       const sName = m.spouseId && idMap[m.spouseId] ? idMap[m.spouseId].name : '';
+      const remHtml = (m.remarriages || []).map(r => `<div>• ${r.spouseName} (${r.status} • ${r.marrDate}, ${r.marrPlace})</div>`).join('');
       return `
         <div class="card">
           <div>
             <span class="badge">Birth Gotra: ${m.gotra || 'Unknown'} • ${m.gender}</span>
             ${m.isDeceased ? `<span class="badge badge-swargvasi">🕉️ Swargvasi</span>` : ''}
             <h3 class="card-title">
-              ${m.photo ? `<img src="${m.photo}" class="avatar-sm">` : (m.gender === 'Female' ? '👩' : '👨')}
+              ${m.photo ? `<img src="${m.photo}" class="avatar-sm" onclick="viewFullPhoto('${m.photo}','${m.name}')" title="Click to view photo">` : (m.gender === 'Female' ? '👩' : '👨')}
               <span>${m.name}</span>
             </h3>
             <div class="meta-text">
               👨‍👩‍👧 <strong>Parents:</strong> ${fName} & ${mName}<br>
               ${sName ? `💍 <strong>Spouse:</strong> ${sName} (${m.marrDate || 'Unknown'}, ${m.marrPlace || 'Unknown'})<br>` : ''}
-              🎂 <strong>DOB:</strong> ${m.dob || 'Unknown'} • ♈ <strong>Birth Sign:</strong> ${m.zodiac || deriveEnglishBirthSign(m.dob)}<br>
+              ${remHtml ? `<div class="nested-box"><strong>🔄 Marriage Slices:</strong>${remHtml}</div>` : ''}
+              🎂 <strong>DOB:</strong> ${m.dob || 'Unknown'} • ♈ <strong>Sign:</strong> ${m.zodiac || deriveEnglishBirthSign(m.dob)}<br>
               📍 <strong>POB:</strong> ${m.pob || 'Unknown'} • 🏙️ <strong>City:</strong> ${m.residence || ''}<br>
               ${m.address ? `🏠 <strong>Address:</strong> ${m.address}<br>` : ''}
               ✨ <strong>Nakshatra:</strong> ${m.nakshatra || 'Unknown'} (${m.pada || ''}) • 🌙 ${m.rashi || 'Unknown'}<br>
@@ -1865,7 +2254,7 @@
           </div>
         </div>
       `;
-    }).join('') || `<div class="card"><div class="meta-text">No members yet. Click + Add Member!</div></div>`;
+    }).join('') || `<div class="card"><div class="meta-text">No people added yet. Click + Add Person!</div></div>`;
 
     renderInteractiveTree();
     renderCalendar();
@@ -1873,24 +2262,26 @@
     document.getElementById('tyoharView').innerHTML = (ACTIVE_FAMILY_DATA.tyohars || []).map(t => {
       const dishes = (t.rasoiList || []).map(d => `<div>• <strong>${d.dish}:</strong> ${(d.ingredients || []).map(i => `${i.item} (${i.qty})`).join(', ')}</div>`).join('');
       const samagri = (t.samagriList || []).map(s => `${s.item} (${s.qty || '1'})`).join(', ');
+      const recLabel = (t.recurFreq && t.recurFreq !== 'None') ? `🔁 ${t.recurFreq} (${t.recurCal}: ${t.recurRule || ''})` : 'One-Time';
       return `
         <div class="card">
           <div>
-            <span class="badge">🪔 ${t.type || 'Tyohar'} • ${t.hindiVaarTithi || ''}</span>
+            <span class="badge">🪔 ${t.type || 'Tyohar/Event'} • ${t.hindiVaarTithi || ''}</span>
             <h3 class="card-title">${t.name}</h3>
-            <div class="meta-text">📅 ${t.date || '-'} • 📍 ${t.location || ''} (${t.tz || ''})</div>
+            <div class="meta-text">📅 ${t.date || '-'} • 📍 ${t.location || ''} (${t.tz || ''})<br>${recLabel}</div>
             ${dishes ? `<div class="nested-box"><strong>🍲 Rasoi & Ingredients:</strong>${dishes}</div>` : ''}
             ${samagri ? `<div class="nested-box"><strong>🪔 Samagri:</strong> ${samagri}</div>` : ''}
             ${t.vidhi ? `<div class="nested-box"><strong>📖 Vidhi:</strong> ${t.vidhi}</div>` : ''}
             ${t.notes ? `<div class="nested-box"><strong>📝 Notes:</strong> ${t.notes}</div>` : ''}
           </div>
           <div class="card-actions">
+            <button class="btn btn-outline btn-sm" onclick='openPrintableView("tyohar", ${JSON.stringify(t).replace(/'/g, "&#39;")})'>🖨️ Print / PDF</button>
             ${IS_KARTA ? `<button class="btn btn-outline btn-sm" onclick="openTyoharModal('${t.id}')">✏️ Edit</button>` : ''}
             ${IS_KARTA ? `<button class="btn btn-danger btn-sm" onclick="removeItem('tyohars','${t.id}')">🗑️</button>` : ''}
           </div>
         </div>
       `;
-    }).join('') || `<div class="card"><div class="meta-text">No Tyohars added yet.</div></div>`;
+    }).join('') || `<div class="card"><div class="meta-text">No Tyohar/Events added yet.</div></div>`;
 
     document.getElementById('pitruGrid').innerHTML = members.filter(m => m.isDeceased).map(m => `
       <div class="card" style="border-left-color:var(--purple);">
@@ -1928,17 +2319,58 @@
   async function requestSuperAdminLink(targetFamId) {
     if (!IS_SUPER_ADMIN || !CURRENT_FAMILY_ID || targetFamId === CURRENT_FAMILY_ID) return alert("Select a different active family first.");
     await db.collection("join_requests").add({
-      fromFamilyId: CURRENT_FAMILY_ID,
-      fromFamilyName: ACTIVE_FAMILY_DATA?.familyName || CURRENT_FAMILY_ID,
-      toFamilyId: targetFamId,
-      toFamilyName: ALL_FAMILIES_CACHE[targetFamId]?.familyName || targetFamId,
-      myAnchor: "Proposed by Super Admin — Awaiting Karta Approval",
-      status: "PENDING"
+      fromFamilyId: CURRENT_FAMILY_ID, fromFamilyName: ACTIVE_FAMILY_DATA?.familyName || CURRENT_FAMILY_ID,
+      toFamilyId: targetFamId, toFamilyName: ALL_FAMILIES_CACHE[targetFamId]?.familyName || targetFamId,
+      myAnchor: "Proposed by Super Admin — Awaiting Karta Action", status: "PENDING"
     });
-    alert("🔗 Linking request sent! Target family Kartas can now approve or decline in Vansh-Milan.");
+    alert("🔗 Linking request sent to target Kartas!");
   }
 
-  function loadPublicParamparaLibrary() {}
+  function loadPublicParamparaLibrary() {
+    db.collection("public_traditions").onSnapshot(snap => {
+      const grid = document.getElementById('publicLibGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      snap.forEach(doc => {
+        const p = doc.data();
+        const encoded = encodeURIComponent(JSON.stringify(p));
+        const safeObj = JSON.stringify(p).replace(/'/g, "&#39;");
+        const dishes = (p.rasoiList || []).map(d => d.dish).join(', ');
+        grid.innerHTML += `
+          <div class="card">
+            <div>
+              <span class="badge">🌍 ${p.sourceFamily} (${p.sourceMool || ''})</span>
+              <h3 class="card-title">${p.name}</h3>
+              <div class="meta-text">🕉️ ${p.hindiVaarTithi || p.date || ''}<br>🍲 <strong>Rasoi:</strong> ${dishes || '-'}</div>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-outline btn-sm" onclick='openPrintableView("tyohar", ${safeObj})'>🖨️ Print / PDF</button>
+              <button class="btn btn-sm" onclick="adoptPublicTradition('${encoded}')">📥 Adopt</button>
+            </div>
+          </div>
+        `;
+      });
+    });
+  }
+
+  function adoptPublicTradition(encoded) {
+    const p = JSON.parse(decodeURIComponent(encoded));
+    openTyoharModal();
+    document.getElementById('t_type').value = p.type || 'Tyohar/Event';
+    document.getElementById('t_name').value = p.name || '';
+    document.getElementById('t_hindiVaarTithi').value = p.hindiVaarTithi || '';
+    document.getElementById('t_recurFreq').value = p.recurFreq || 'None';
+    document.getElementById('t_recurCal').value = p.recurCal || 'Gregorian';
+    document.getElementById('t_recurRule').value = p.recurRule || '';
+    document.getElementById('t_vidhi').value = p.vidhi || '';
+    document.getElementById('t_notes').value = p.notes || '';
+    document.getElementById('t_rasoiBuilder').innerHTML = '';
+    document.getElementById('t_samagriBuilder').innerHTML = '';
+    (p.rasoiList || []).forEach(d => addRasoiDishRow('t_rasoiBuilder', d.dish, d.ingredients));
+    (p.samagriList || []).forEach(s => addSamagriRow('t_samagriBuilder', s.item, s.qty));
+    toggleRecurrenceFields();
+  }
+
   function loadJoinRequests() {
     db.collection("join_requests").onSnapshot(snap => {
       const box = document.getElementById('joinRequestsList');
@@ -1988,18 +2420,19 @@
   }
 
   function switchTab(tab, btn) {
+    CURRENT_ACTIVE_TAB = tab;
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     ['lineage','tree','calendar','tyohar','pitru','publicLib','config','milan','superAdmin'].forEach(t => {
       const el = document.getElementById(t + 'View');
       if (el) el.style.display = (t === tab) ? (['lineage','tyohar'].includes(t) ? 'grid' : 'block') : 'none';
     });
-    if (tab === 'config') { renderConfigValues(); updateGmapsLink(); }
+    if (tab === 'config') renderConfigValues();
     if (tab === 'calendar') renderCalendar();
     if (tab === 'tree') renderInteractiveTree();
   }
 
-  function closeModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.style.display = 'none'); }
+  function closeModals() { document.querySelectorAll('.modal-backdrop').forEach(m => { if (m.id !== 'mapPinModal') m.style.display = 'none'; }); }
 
   async function removeItem(coll, id) {
     if (!IS_KARTA || !confirm('Delete this record?')) return;
